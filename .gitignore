@@ -1,0 +1,11 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Export-Builds & Zertifikate
+/builds/
+export_credentials.cfg
+
+# OS-Müll
+.DS_Store
+Thumbs.db
