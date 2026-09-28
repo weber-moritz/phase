@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://53arq2ndwdtj"]
+
+[ext_resource type="PackedScene" uid="uid://benngfcn1uxot" path="res://scenes/player/player.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://bha7mjst6201f" path="res://scenes/camera_rig.tscn" id="2_0wfyh"]
+
+[node name="Node3D" type="Node3D" unique_id=934383939]
+
+[node name="Player" parent="." unique_id=362691251 instance=ExtResource("1_o5qli")]
+
+[node name="CameraRig2" parent="." unique_id=1786413537 instance=ExtResource("2_0wfyh")]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1654453169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7357116, 0)
+use_collision = true
+size = Vector3(50, 1, 1)

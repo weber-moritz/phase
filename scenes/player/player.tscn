@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://benngfcn1uxot"]
+
+[ext_resource type="Texture2D" uid="uid://ceq0cb16g86qi" path="res://icon.svg" id="1_8afob"]
+[ext_resource type="Script" uid="uid://d154dks3bbbal" path="res://scripts/player/player_movement.gd" id="1_dovo2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
+
+[node name="Player" type="Node3D" unique_id=362691251]
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1978988717 groups=["player"]]
+script = ExtResource("1_dovo2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=650669634]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+shape = SubResource("BoxShape3D_o5qli")
+
+[node name="Blob (Node3D)" type="Node3D" parent="Player" unique_id=1408003208]
+
+[node name="Sprite3D" type="Sprite3D" parent="Player" unique_id=1025715645]
+texture = ExtResource("1_8afob")
