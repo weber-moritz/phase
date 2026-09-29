@@ -2,10 +2,12 @@
 
 [ext_resource type="Texture2D" uid="uid://ceq0cb16g86qi" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://d154dks3bbbal" path="res://scripts/player/player_movement.gd" id="1_dovo2"]
-[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scenes/player/blob.gdshader" id="3_gmlin"]
-[ext_resource type="Script" uid="uid://bif142uiqcsw" path="res://scenes/player/blob_visuals.gd" id="4_lvxji"]
+[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scenes/player/discarded/blob.gdshader" id="3_gmlin"]
+[ext_resource type="Script" uid="uid://d5gbsmk1j21d" path="res://scenes/player/body/bpdy_controller.gd" id="3_p47bc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_myq3r"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gmlin"]
 render_priority = 0
@@ -26,21 +28,35 @@ shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 material = SubResource("ShaderMaterial_gmlin")
 height = 1.2
 
+[sub_resource type="SphereMesh" id="SphereMesh_myq3r"]
+
 [node name="Player" type="Node3D" unique_id=362691251]
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1978988717 groups=["player"]]
 script = ExtResource("1_dovo2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=650669634]
+[node name="collision_liquid" type="CollisionShape3D" parent="Player" unique_id=650669634]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_o5qli")
 
-[node name="Blob (Node3D)" type="Node3D" parent="Player" unique_id=1408003208]
+[node name="collision_gas" type="CollisionShape3D" parent="Player" unique_id=776815200]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
+shape = SubResource("SphereShape3D_myq3r")
+disabled = true
 
 [node name="Sprite3D" type="Sprite3D" parent="Player" unique_id=1025715645]
 visible = false
 texture = ExtResource("1_8afob")
 
-[node name="Blob" type="MeshInstance3D" parent="Player" unique_id=684372269]
+[node name="body_controller" type="Node3D" parent="Player" unique_id=31664511 node_paths=PackedStringArray("collision_liquid", "collision_gas")]
+script = ExtResource("3_p47bc")
+collision_liquid = NodePath("../collision_liquid")
+collision_gas = NodePath("../collision_gas")
+
+[node name="body_liquid" type="MeshInstance3D" parent="Player/body_controller" unique_id=684372269]
 mesh = SubResource("SphereMesh_dovo2")
-script = ExtResource("4_lvxji")
+
+[node name="body_gas" type="MeshInstance3D" parent="Player/body_controller" unique_id=238542742]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+mesh = SubResource("SphereMesh_myq3r")

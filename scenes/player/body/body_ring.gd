@@ -1,0 +1,187 @@
+class_name VerletRing
+extends RefCounted
+
+## Reine Verlet-Physik: Ring-Punkte + Kern.
+## Kennt weder Player noch Input noch States – alles kommt als Parameter.
+## Besitzt seine Arrays selbst (kein Copy-on-Write-Problem).
+
+var point_count := 16
+var pos := PackedVector3Array()
+var old_pos := PackedVector3Array()
+var core := Vector3.ZERO
+var core_old := Vector3.ZERO
+
+# Abgeleitete Maße: JE FRAME aus p.ring_radius neu berechnet (Review-Regel #2)
+var edge_length := 0.0
+var diag_length := 0.0
+var target_area := 0.0
+
+# Ausgabe für den Controller (build_output)
+var ring_local := PackedVector3Array()
+var out_width := 1.0
+var out_height := 1.0
+
+
+func setup(count: int) -> void:
+	point_count = count
+	pos.resize(point_count)
+	old_pos.resize(point_count)
+
+
+func derive_measures(p: BodyProfile) -> void:
+	# Nur ring_radius ist "echt" – Kanten/Diagonalen/Fläche sind abgeleitet.
+	edge_length = 2.0 * p.ring_radius * sin(PI / point_count)
+	diag_length = 2.0 * p.ring_radius * sin(TAU / point_count)
+	target_area = 0.5 * point_count * p.ring_radius * p.ring_radius * sin(TAU / point_count)
+
+
+func reset(center: Vector3, p: BodyProfile) -> void:
+	derive_measures(p)
+	for i in point_count:
+		var a := -PI + i * TAU / point_count
+		pos[i] = center + Vector3(cos(a), sin(a), 0.0) * p.ring_radius
+		old_pos[i] = pos[i]
+	core = center
+	core_old = center
+
+
+func teleport(center: Vector3, p: BodyProfile) -> void:
+	reset(center, p)
+
+
+func update_core(center: Vector3, input_dir: Vector2, p: BodyProfile) -> void:
+	# Kern-Ziel: Spielermitte + Input-Richtung * LOOKAHEAD.
+	# Ohne Input pendelt der Kern in die Mitte zurück.
+	var target := center
+	if input_dir.length() > 0.1:
+		target = center + Vector3(input_dir.x, input_dir.y, 0.0).normalized() * p.core_lookahead
+
+	var vel := (core - core_old) * p.core_damping
+	# Review-Merge #8: dauerhafter Kern-Speed-Cap gegen Übergangs-Zucken
+	var vl := vel.length()
+	if vl > p.core_max_speed:
+		vel = vel / vl * p.core_max_speed
+	core_old = core
+	core += vel + (target - core) * p.core_stiffness
+
+
+func advect(disp: Vector3, p: BodyProfile) -> void:
+	# Spieler-Bewegung auf pos voll, auf old_pos × adv_trail
+	for i in point_count:
+		pos[i] += disp
+		old_pos[i] += disp * p.adv_trail
+	core += disp
+	core_old += disp
+
+
+func integrate(delta: float, push_dir: float, p: BodyProfile) -> void:
+	var g := -p.gravity * delta * delta
+	var px := push_dir * p.push_strength * delta * delta
+	for i in point_count:
+		var vel := (pos[i] - old_pos[i]) * p.damping
+		# ANTI-ZERREISSEN: kein Punkt bewegt sich je mehr als max_step pro Frame
+		var vl := vel.length()
+		if vl > p.max_step:
+			vel = vel / vl * p.max_step
+		old_pos[i] = pos[i]
+		pos[i] += vel + Vector3(px, g, 0.0)
+
+
+func solve_constraints(p: BodyProfile) -> void:
+	for i in point_count:
+		# Nachbar-Constraint: die "Haut"
+		var j := (i + 1) % point_count
+		var d := pos[j] - pos[i]
+		var dist := d.length()
+		if dist > 0.0001:
+			var err := (dist - edge_length) / dist * p.stiffness_edge * 0.5
+			pos[i] += d * err
+			pos[j] -= d * err
+
+		# Diagonal-Strebe (i, i+2): Anti-Einknicken/-Zerreißen
+		var k := (i + 2) % point_count
+		var dd := pos[k] - pos[i]
+		var ddist := dd.length()
+		if ddist > 0.0001:
+			var derr := (ddist - diag_length) / ddist * p.stiffness_diag * 0.5
+			pos[i] += dd * derr
+			pos[k] -= dd * derr
+
+		# Einwärts-Bremse: Anker ist der KERN
+		var c := core - pos[i]
+		var cdist := c.length()
+		if cdist > p.ring_radius and cdist > 0.0001:
+			var cerr := (cdist - p.ring_radius) / cdist * p.stiffness_center
+			pos[i] += c * cerr
+
+		# Explosions-Sicherung (Invariante: max_dist >= 1.15 * ring_radius)
+		var off := pos[i] - core
+		var olen := off.length()
+		if olen > p.max_dist:
+			pos[i] = core + off / olen * p.max_dist
+
+
+func solve_area(p: BodyProfile) -> void:
+	# Schuhband-Fläche vs. 16-Eck-Zielfläche (NICHT PI*r²!)
+	var a := 0.0
+	for i in point_count:
+		var j := (i + 1) % point_count
+		a += pos[i].x * pos[j].y - pos[j].x * pos[i].y
+	a = absf(a) * 0.5
+
+	var deficit := (target_area - a) / target_area * p.stiffness_area
+	if absf(deficit) < 0.001:
+		return
+	for i in point_count:
+		var j := (i + 1) % point_count
+		var ex := pos[j].x - pos[i].x
+		var ey := pos[j].y - pos[i].y
+		var el := sqrt(ex * ex + ey * ey)
+		if el < 0.0001:
+			continue
+		var nx := ey / el * deficit * 0.5
+		var ny := -ex / el * deficit * 0.5
+		pos[i] += Vector3(nx, ny, 0.0)
+		pos[j] += Vector3(nx, ny, 0.0)
+
+
+func solve_collisions(space_state: PhysicsDirectSpaceState3D, player_rid: RID, p: BodyProfile) -> void:
+	for i in point_count:
+		if pos[i] == old_pos[i]:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(old_pos[i], pos[i])
+		query.exclude = [player_rid]
+		var hit := space_state.intersect_ray(query)
+		if not hit:
+			continue
+		var n: Vector3 = hit.normal
+		var vel := pos[i] - old_pos[i]
+		pos[i] = hit.position + n * p.margin
+		var vn := vel.dot(n)
+		var slide := vel - n * vn
+		old_pos[i] = pos[i] - slide * p.floor_friction
+
+
+func apply_landing_kick(center: Vector3, kick: float) -> void:
+	for i in point_count:
+		if pos[i].y < center.y:
+			old_pos[i].y = pos[i].y - kick
+
+
+func build_output(center: Vector3) -> void:
+	# Ring relativ zum Spielerzentrum + Bounding-Box (für Uniforms)
+	ring_local.resize(point_count)
+	var min_y := 0.0
+	var max_y := 0.0
+	var min_x := 0.0
+	var max_x := 0.0
+	for i in point_count:
+		var pt := pos[i] - center
+		pt.z = 0.0
+		ring_local[i] = pt
+		if i == 0 or pt.y < min_y: min_y = pt.y
+		if i == 0 or pt.y > max_y: max_y = pt.y
+		if i == 0 or pt.x < min_x: min_x = pt.x
+		if i == 0 or pt.x > max_x: max_x = pt.x
+	out_width = maxf(max_x - min_x, 0.2)
+	out_height = maxf(max_y - min_y, 0.2)
