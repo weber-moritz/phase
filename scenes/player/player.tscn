@@ -2,8 +2,29 @@
 
 [ext_resource type="Texture2D" uid="uid://ceq0cb16g86qi" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://d154dks3bbbal" path="res://scripts/player/player_movement.gd" id="1_dovo2"]
+[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scenes/player/blob.gdshader" id="3_gmlin"]
+[ext_resource type="Script" uid="uid://bif142uiqcsw" path="res://scenes/player/blob_visuals.gd" id="4_lvxji"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gmlin"]
+render_priority = 0
+shader = ExtResource("3_gmlin")
+shader_parameter/shell_color = Color(0.35, 0.6, 1, 0.45)
+shader_parameter/surface_tint = Color(0.45, 0.8, 1, 1)
+shader_parameter/deep_tint = Color(0.08, 0.22, 0.45, 1)
+shader_parameter/rim_strength = 0.8
+shader_parameter/ca_strength = 1.0
+shader_parameter/ripple_amount = 0.02
+shader_parameter/ripple_speed = 2.5
+shader_parameter/detail_amount = 0.4
+shader_parameter/refraction_strength = 1.0
+shader_parameter/z_scale = 1.0
+shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_dovo2"]
+material = SubResource("ShaderMaterial_gmlin")
+height = 1.2
 
 [node name="Player" type="Node3D" unique_id=362691251]
 
@@ -11,10 +32,15 @@
 script = ExtResource("1_dovo2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=650669634]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_o5qli")
 
 [node name="Blob (Node3D)" type="Node3D" parent="Player" unique_id=1408003208]
 
 [node name="Sprite3D" type="Sprite3D" parent="Player" unique_id=1025715645]
+visible = false
 texture = ExtResource("1_8afob")
+
+[node name="Blob" type="MeshInstance3D" parent="Player" unique_id=684372269]
+mesh = SubResource("SphereMesh_dovo2")
+script = ExtResource("4_lvxji")
