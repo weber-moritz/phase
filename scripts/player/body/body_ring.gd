@@ -36,7 +36,14 @@ func derive_measures(p: BodyProfile) -> void:
 	# Nur ring_radius ist "echt" – Kanten/Diagonalen/Fläche sind abgeleitet.
 	edge_length = 2.0 * p.ring_radius * sin(PI / point_count)
 	diag_length = 2.0 * p.ring_radius * sin(TAU / point_count)
+	# Würfel-Silhouette braucht mehr Umfang UND Fläche als der Kreis
+	# (Squircle ~1.12x Umfang, ~1.18x Fläche). Ohne das ziehen die
+	# Kanten- und Flächen-Federn die Ecken zurück in den Kreis.
+	var factor := lerpf(1.0, 1.12, p.squareness)
+	edge_length *= factor
+	diag_length *= factor
 	target_area = 0.5 * point_count * p.ring_radius * p.ring_radius * sin(TAU / point_count)
+	target_area *= lerpf(1.0, 1.18, p.squareness)
 	current_area = target_area
 
 
@@ -114,18 +121,64 @@ func solve_constraints(p: BodyProfile) -> void:
 			pos[i] += dd * derr
 			pos[k] -= dd * derr
 
-		# Einwärts-Bremse: Anker ist der KERN
+		# Form-Bremse: Anker ist der KERN.
+		# squareness = 0 -> Kreis-Zielradius, exakt altes Verhalten (nur Bremse).
+		# > 0 -> Squircle-Zielradius, rein UND raus (Würfel-Silhouette).
 		var c := core - pos[i]
 		var cdist := c.length()
-		if cdist > p.ring_radius and cdist > 0.0001:
-			var cerr := (cdist - p.ring_radius) / cdist * p.stiffness_center
-			pos[i] += c * cerr
+		if cdist > 0.0001:
+			var rad := _shape_radius(p, c / cdist)
+			var cerr := (cdist - rad) / cdist * p.stiffness_center
+			if p.squareness > 0.0:
+				pos[i] += c * cerr
+			elif cdist > rad:
+				pos[i] += c * cerr
+
+			# ANTI-ROLL für ALLE Zustände: tangentialer Zug zum festen Winkel-Platz.
+			# Das Mesh rotiert nie mit -> der Ring darf also auch nicht rollen.
+			# Rein tangential (keine radiale Komponente!), Stärke skaliert mit
+			# stiffness_center: Gas (0.0) fließt frei, Eis sitzt fest im Slot.
+			var theta := -PI + TAU * i / point_count
+			var idir := Vector3(cos(theta), sin(theta), 0.0)
+			var ideal := core + idir * _shape_radius(p, idir)
+			var corr := ideal - pos[i]
+			var tangent := Vector3(-c.y, c.x, 0.0) / cdist
+			pos[i] += tangent * corr.dot(tangent) * p.stiffness_center * 0.2
 
 		# Explosions-Sicherung (Invariante: max_dist >= 1.15 * ring_radius)
 		var off := pos[i] - core
 		var olen := off.length()
 		if olen > p.max_dist:
 			pos[i] = core + off / olen * p.max_dist
+
+	# ── Anti-Selbstüberschneidung (Gas): Nicht-Nachbarn drängen sich weg ──
+	# Verhindert, dass der Ring IN SICH FALTE, ohne Kreis-Form zu erzwingen.
+	# Nachbarn (±1) und Diagonalen (±2) sind ausgenommen – die machen die Springs.
+	if p.self_min_dist > 0.0:
+		for i in point_count:
+			for j in range(i + 2, point_count):
+				var gap := j - i
+				if gap >= point_count - 2:
+					continue   # Wrap-Nachbarn/Diagonale am Ring-Ende
+				var d := pos[j] - pos[i]
+				var dist := d.length()
+				if dist < p.self_min_dist and dist > 0.0001:
+					var corr := (p.self_min_dist - dist) * 0.5
+					var dir := d / dist
+					pos[i] -= dir * corr
+					pos[j] += dir * corr
+
+
+func _shape_radius(p: BodyProfile, dir: Vector3) -> float:
+	# Ziel-Abstand vom Kern je Richtung. squareness mischt Kreis und Squircle
+	# (x^4 + y^4 = ring_radius^4): Kantenmitten bleiben bei ring_radius,
+	# die "Ecken" (45°) ragen bis 1.19 * ring_radius raus.
+	# WICHTIG: bei squareness > 0 muss max_dist >= 1.2 * ring_radius sein!
+	if p.squareness <= 0.0:
+		return p.ring_radius
+	var q := pow(pow(abs(dir.x), 4.0) + pow(abs(dir.y), 4.0), 0.25)
+	var squircle := p.ring_radius / maxf(q, 0.0001)
+	return lerpf(p.ring_radius, squircle, p.squareness)
 
 
 func solve_area(p: BodyProfile) -> void:

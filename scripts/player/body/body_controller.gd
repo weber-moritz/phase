@@ -1,26 +1,26 @@
 extends Node3D
 
-## Body-Controller v2: orchestriert EINEN VerletRing für ALLE Zustände.
-## Liest den Zustand vom Player, lerpt die Profile ineinander, füttert
-## das jeweils sichtbare Material und swapped die Collider.
+## Body-Controller v3: orchestriert EINEN VerletRing für ALLE Zustände
+## (liquid, gas, solid). Blend läuft kompositionell:
+##   1. current = mix(liquid, gas, gas_amount)
+##   2. current = mix(current, solid, solid_amount)   <- solid übersteuert
 ## Die Player-Bewegung selbst bleibt unberührt (nur Lese-Zugriff).
 
 # ── STATE-WIRING: AN DEIN BEWEGUNGS-SKRIPT ANPASSEN! ──
-# NICHT VERWECHSELN – zwei verschiedene Rollen:
-#   STATE_VAR = der NAME der Zustands-Variable im Player-Skript (String,
-#               als Schlüssel für player.get()). "state" passt bei dir schon.
-#   STATE_GAS = der WERT, den die Variable im Gas-Zustand HAT.
-#               Dein state ist ein int -> hier muss die ZAHL rein.
-#               Falscher Wert = kein Crash, aber Gas schaltet nie um.
-# Wert unbekannt? Debug-Print unten in _physics_process einkommentieren,
-# Gas-Taste drücken, Zahl aus der Konsole ablesen, hier eintragen.
+# STATE_VAR = NAME der Zustands-Variable im Player-Skript (für player.get()).
+# STATE_GAS / STATE_SOLID = die WERTE, die gas bzw. solid bedeuten.
+# Dein state ist ein int -> Zahlen eintragen. Falscher Wert = kein Crash,
+# aber der Zustand schaltet nie um.
+# Unbekannt? Debug-Print unten in _physics_process einkommentieren.
 const STATE_VAR := "state"
 const STATE_GAS := 1
+const STATE_SOLID := 2
 const STATE_BLEND := 2.5         # Übergangs-Geschwindigkeit (~1s gesamt)
 
 # Collider – im Inspector auf die Shapes am Player ziehen
 @export var collision_liquid: CollisionShape3D
 @export var collision_gas: CollisionShape3D
+@export var collision_solid: CollisionShape3D
 
 const ACTION_LEFT := "move_left"
 const ACTION_RIGHT := "move_right"
@@ -30,16 +30,20 @@ const ACTION_DOWN := "move_down"
 @onready var player: CharacterBody3D = get_parent()
 @onready var body_liquid: MeshInstance3D = $body_liquid
 @onready var body_gas: MeshInstance3D = $body_gas
+@onready var body_solid: MeshInstance3D = $body_solid
 @onready var liquid_mat: ShaderMaterial = body_liquid.get_active_material(0) as ShaderMaterial
 @onready var gas_mat: ShaderMaterial = body_gas.get_active_material(0) as ShaderMaterial
+@onready var solid_mat: ShaderMaterial = body_solid.get_active_material(0) as ShaderMaterial
 
 var ring := VerletRing.new()
 var liquid_profile := LiquidProfile.new()
 var gas_profile := GasProfile.new()
+var solid_profile := SolidProfile.new()
 var current := BodyProfile.new()      # die Mischung, die der Ring pro Frame sieht
 
-var gas_amount := 0.0                # 0 = flüssig, 1 = gas (der Fade-Percent)
-var _collider_target := -1.0         # -1 = noch nicht gesetzt
+var gas_amount := 0.0                # 0..1 Blende liquid -> gas
+var solid_amount := 0.0              # 0..1 solid übersteuert alles andere
+var _collider_state := ""            # letztes Ziel für Collider-Swap
 var last_center := Vector3.ZERO
 var was_on_floor := false
 var fall_speed := 0.0
@@ -52,15 +56,18 @@ var debug_lines: MeshInstance3D
 func _ready() -> void:
 	if gas_mat == null:
 		push_warning("body_controller: body_gas hat kein ShaderMaterial – Gas bleibt unsichtbar.")
-	var start_gas := _is_gas_state()
-	gas_amount = 1.0 if start_gas else 0.0
+	if solid_mat == null:
+		push_warning("body_controller: body_solid hat kein ShaderMaterial – Solid bleibt unsichtbar.")
+	gas_amount = 1.0 if _is_gas_state() else 0.0
+	solid_amount = 1.0 if _is_solid_state() else 0.0
 	current.lerp_between(liquid_profile, gas_profile, gas_amount)
+	current.lerp_between(current, solid_profile, solid_amount)
 
 	ring.setup(current.point_count)
 	ring.reset(player.global_position, current)
 	last_center = player.global_position
 	_update_fades()
-	_update_colliders(gas_amount)
+	_update_colliders()
 	_push_material()   # Shader nie mit Nullen starten lassen
 	if current.debug_draw:
 		_setup_debug()
@@ -68,9 +75,13 @@ func _ready() -> void:
 
 func _is_gas_state() -> bool:
 	# Typ-sicher: crasht nie, egal ob state int, String oder Enum ist.
-	# (int == String ist in GDScript ein harter Fehler – deshalb über str().)
 	var raw: Variant = player.get(STATE_VAR)
 	return str(raw) == str(STATE_GAS)
+
+
+func _is_solid_state() -> bool:
+	var raw: Variant = player.get(STATE_VAR)
+	return str(raw) == str(STATE_SOLID)
 
 
 func _physics_process(delta: float) -> void:
@@ -83,17 +94,19 @@ func _physics_process(delta: float) -> void:
 		disp = Vector3.ZERO
 	last_center = center
 
-	# ── Zustand + Blend ──
+	# ── Zustand + Blend (3 Zustände, kompositionell) ──
 	var is_gas := _is_gas_state()
-	# Gas-Wert unbekannt? Nächste Zeile einkommentieren, Gas-Taste drücken,
-	# Zahl aus der Konsole ablesen -> oben in STATE_GAS eintragen.
+	var is_solid := _is_solid_state()
+	# State-Werte unbekannt? Nächste Zeile einkommentieren, Taste drücken,
+	# Zahl aus der Konsole ablesen -> oben in STATE_GAS/STATE_SOLID eintragen.
 	#print("[body_controller] player.state: ", player.get(STATE_VAR))
-	var target := 1.0 if is_gas else 0.0
-	gas_amount = lerpf(gas_amount, target, clampf(STATE_BLEND * delta, 0.0, 1.0))
+	gas_amount = lerpf(gas_amount, 1.0 if is_gas else 0.0, clampf(STATE_BLEND * delta, 0.0, 1.0))
+	solid_amount = lerpf(solid_amount, 1.0 if is_solid else 0.0, clampf(STATE_BLEND * delta, 0.0, 1.0))
 	current.lerp_between(liquid_profile, gas_profile, gas_amount)
+	current.lerp_between(current, solid_profile, solid_amount)
 
 	_update_fades()
-	_update_colliders(target)
+	_update_colliders()
 
 	# ── Ring-Simulation mit der gemischten Profil ──
 	var push_dir := Input.get_axis(ACTION_LEFT, ACTION_RIGHT)
@@ -106,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	ring.update_core(center, input_dir, current)
 	ring.advect(disp, current)
 	# Squish-Kraft: in die Richtung, die du HÄLTST. y-Anteil nur bei Gas
-	# (push_vertical lerpt bei flüssig auf 0 -> Wasser unverändert).
+	# (push_vertical lerpt bei liquid/solid auf 0 -> die bleiben unverändert).
 	ring.integrate(delta, Vector2(push_dir, input_dir.y * current.push_vertical), current)
 
 	var space_state := get_world_3d().direct_space_state
@@ -119,40 +132,59 @@ func _physics_process(delta: float) -> void:
 	_push_material()
 
 	# Ripple folgt der Spielergeschwindigkeit – nur ans SICHTBARE Material
+	# (alle drei Shader haben jetzt ripple_amount).
 	var ripple_target: float = current.ripple_base + player.velocity.length() * current.ripple_vel_factor
 	ripple_current = lerpf(ripple_current, ripple_target, current.ripple_smooth * delta)
 	if body_liquid.visible:
 		liquid_mat.set_shader_parameter("ripple_amount", ripple_current)
 	if body_gas.visible and gas_mat:
 		gas_mat.set_shader_parameter("ripple_amount", ripple_current)
+	if body_solid.visible and solid_mat:
+		solid_mat.set_shader_parameter("ripple_amount", ripple_current)
 
 	if current.debug_draw:
 		_update_debug()
 
 
 func _update_fades() -> void:
-	# Sequenzieller Fade (Review-Merge #3): nie beide Meshes gleichzeitig sichtbar.
-	# GeometryInstance3D.transparency fadet das GANZE Mesh – der Wasser-Shader
-	# bleibt unangetastet und eingefroren.
-	body_liquid.transparency = clampf(gas_amount * 2.0, 0.0, 1.0)
-	body_liquid.visible = gas_amount < 0.5
-	if gas_mat:
-		body_gas.visible = gas_amount >= 0.5
-		body_gas.transparency = clampf(1.0 - (gas_amount - 0.5) * 2.0, 0.0, 1.0)
+	# Sequenzieller Fade für DREI Zustände. Die Anteile ergeben zusammen 1,
+	# deshalb ist nie mehr als einer über 0.5 (Review-Merge #3 verallgemeinert).
+	# Der Wechsel passiert bei 0.5 – kurzer "Blink" ist bekannt und ok.
+	var frac_liq := (1.0 - gas_amount) * (1.0 - solid_amount)
+	var frac_gas := gas_amount * (1.0 - solid_amount)
+	var frac_solid := solid_amount
+
+	_fade_body(body_liquid, frac_liq)
+	_fade_body(body_gas, frac_gas)
+	_fade_body(body_solid, frac_solid)
 
 
-func _update_colliders(target: float) -> void:
+func _fade_body(m: MeshInstance3D, frac: float) -> void:
+	# Anteil 1 = voll sichtbar, 0.5 = Wechsel-Punkt, darunter unsichtbar.
+	m.visible = frac > 0.5
+	m.transparency = clampf(1.0 - (frac - 0.5) * 2.0, 0.0, 1.0)
+
+
+func _update_colliders() -> void:
 	# Nur beim Ziel-Wechsel, nicht jeden Frame. set_deferred, weil Shape-Änderungen
 	# erst den NÄCHSTEN Physik-Frame greifen (Review-Merge #5).
-	if target == _collider_target:
+	var key := "liquid"
+	if _is_solid_state():
+		key = "solid"
+	elif _is_gas_state():
+		key = "gas"
+	if key == _collider_state:
 		return
-	_collider_target = target
+	_collider_state = key
 	if collision_liquid:
-		collision_liquid.set_deferred("disabled", target > 0.5)
+		collision_liquid.set_deferred("disabled", key != "liquid")
 	if collision_gas:
-		collision_gas.set_deferred("disabled", target < 0.5)
-	# HINWEIS Phase 3: gas -> flüssig in enger Stelle kann in Wände clippen.
-	# Dann kommt hier der ShapeCast3D-Check vor dem Re-Enable der Box rein.
+		collision_gas.set_deferred("disabled", key != "gas")
+	if collision_solid:
+		collision_solid.set_deferred("disabled", key != "solid")
+	# HINWEIS Phase 3: Wechsel in engen Stellen kann in Wände clippen
+	# (z.B. solid -> liquid, wenn die Box größer ist als der Platz).
+	# Dann: ShapeCast3D-Check vor dem Re-Enable des größeren Colliders.
 
 
 func _landing_impulse(center: Vector3) -> void:
@@ -173,7 +205,7 @@ func _push_material() -> void:
 	ring.build_output(player.global_position)
 
 	# Radius-bewusste z-Tiefe: gleicht Breite UND Höhe aus, skaliert mit.
-	# (Bei flüssig r=0.5 identisch zum alten 1/(w*h)-Wert – Regression-safe.)
+	# (Bei liquid r=0.5 identisch zum alten 1/(w*h)-Wert – Regression-safe.)
 	var r := current.ring_radius
 	var z := 8.0 * r * r * r / (ring.out_width * ring.out_height)
 	var zc := clampf(z, 1.2 * r, 3.2 * r)
@@ -186,9 +218,14 @@ func _push_material() -> void:
 		gas_mat.set_shader_parameter("ring", ring.ring_local)
 		gas_mat.set_shader_parameter("z_scale", zc)
 		# Nebel-Dichte (Review-Merge #6): gequetschte Fläche -> dickerer Fog.
-		# pow(..., 1.5): leichte Quetschung ignoriert, starke deutlich sichtbar.
 		var ratio := ring.target_area / maxf(ring.current_area, ring.target_area * 0.2)
 		gas_mat.set_shader_parameter("density", clampf(pow(ratio, 1.5), 1.0, 2.5))
+
+	if body_solid.visible and solid_mat:
+		solid_mat.set_shader_parameter("ring", ring.ring_local)
+		solid_mat.set_shader_parameter("z_scale", zc)
+		# Zacken wachsen beim Einfrieren raus (0 -> volle Amplitude).
+		solid_mat.set_shader_parameter("spike_amount", solid_amount)
 
 
 func _setup_debug() -> void:

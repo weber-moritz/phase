@@ -11,28 +11,28 @@ script = ExtResource("1_txy7i")
 transform = Transform3D(0.97582966, -0.07189251, 0.20636863, 0.010934429, 0.9592174, 0.28245768, -0.21825899, -0.27337405, 0.9368189, 13.239378, 17.267372, 0.8992245)
 light_color = Color(1, 0.23529412, 1, 1)
 light_energy = 0.1
-light_indirect_energy = 2.029
-light_volumetric_fog_energy = 1.083
+light_indirect_energy = 0.638
+light_volumetric_fog_energy = 0.0
 light_size = 0.076
-spot_range = 37.312
+spot_range = 67.31627
 spot_attenuation = 0.16
-spot_angle = 69.85
+spot_angle = 45.39318
 
 [node name="SpotLight3D2" type="SpotLight3D" parent="." unique_id=2016768247]
-transform = Transform3D(0.9742751, 0.09408617, -0.2047827, -0.07435718, 0.9920009, 0.102006756, 0.21274203, -0.08415557, 0.97347766, -12.061209, 0.33389556, 1.4737811)
-light_color = Color(0.97, 0.65669006, 0.4753, 1)
-light_energy = 0.15
-light_indirect_energy = 2.399
-light_volumetric_fog_energy = 2.034
+transform = Transform3D(0.79513294, 0.12071203, -0.5942999, -0.07435719, 0.992001, 0.10200676, 0.60185945, -0.036918454, 0.79774827, -23.566685, 0.33389556, 1.4737811)
+light_color = Color(1, 0.30448115, 0.16274837, 1)
+light_energy = 0.1
+light_indirect_energy = 0.452
+light_volumetric_fog_energy = 0.817
 light_size = 0.076
-spot_range = 37.312
+spot_range = 99.13062
 spot_attenuation = 0.16
-spot_angle = 76.16
+spot_angle = 35.69048
 
 [node name="SpotLight3D3" type="SpotLight3D" parent="." unique_id=184004497]
 transform = Transform3D(1, 0, 0, 0, 0.96063817, 0.27780297, 0, -0.27780297, 0.96063817, 0, 9.404693, 0)
-light_energy = 0.563
-light_indirect_energy = 2.642
+light_energy = 0.1
+light_indirect_energy = 2.0
 light_size = 0.076
 spot_range = 37.312
 spot_attenuation = 0.16

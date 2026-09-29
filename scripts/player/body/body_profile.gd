@@ -5,6 +5,7 @@ extends RefCounted
 ## diese typisierten Felder zu. WERTE stehen in den Unterklassen:
 ##   body_liquid_profile.gd  (flüssig)
 ##   body_gas_profile.gd     (gas)
+##   body_solid_profile.gd   (solid)
 ## lerp_between() mischt zwei Profile ineinander – das ist der
 ## komplette Zustands-Übergang (Review-Regel: nur ring_radius als
 ## "echte" Größe, alles andere lerpt als Wert).
@@ -13,6 +14,8 @@ extends RefCounted
 var point_count: int = 16
 var ring_radius: float = 0.5
 var max_dist: float = 0.85        # Invariante: >= 1.15 * ring_radius
+var self_min_dist: float = 0.0    # Anti-Falten: Nicht-Nachbarn halten Mindestabstand (0 = aus)
+var squareness: float = 0.0       # 0 = Kreis-Silhouette, >0 = Richtung Würfel (Squircle)
 
 # ── Federn ──
 var stiffness_edge: float = 0.0
@@ -58,6 +61,8 @@ func lerp_between(a: BodyProfile, b: BodyProfile, t: float) -> void:
 	# Füllt self als Mischung aus a (t=0) und b (t=1).
 	ring_radius = lerpf(a.ring_radius, b.ring_radius, t)
 	max_dist = lerpf(a.max_dist, b.max_dist, t)
+	self_min_dist = lerpf(a.self_min_dist, b.self_min_dist, t)
+	squareness = lerpf(a.squareness, b.squareness, t)
 	stiffness_edge = lerpf(a.stiffness_edge, b.stiffness_edge, t)
 	stiffness_diag = lerpf(a.stiffness_diag, b.stiffness_diag, t)
 	stiffness_center = lerpf(a.stiffness_center, b.stiffness_center, t)

@@ -5,11 +5,26 @@ enum State { LIQUID, GAS, SOLID }
 var state := State.LIQUID
 var params := {}
 
+# ── TEMPERATUR-SYSTEM ──────────────────────────────────────────────
+# 0 = eiskalt .. 100 = siedend. Der ZUSTAND folgt der Temperatur:
+#     < 25  = SOLID,  25-75 = LIQUID,  > 75 = GAS
+# Alles driftet laufend Richtung Neutral (50). Das Drift-Tempo IST das
+# Zustands-Budget: volle 100 nach einer Heiß-Zone -> bei 75 zurück zu
+# Wasser = ca. 30s Gas. TEMP_DRIFT anpassen = Budget anpassen.
+var temperature := 50.0
+
+const TEMP_SOLID := 25.0     # darunter friert der Blob
+const TEMP_GAS := 75.0       # darüber verdampft er
+const TEMP_NEUTRAL := 50.0   # Wohin alles abdriftet
+const TEMP_DRIFT := 0.8      # Grad/s Richtung Neutral (~30s Zustands-Budget)
+const TEMP_MOVE_HEAT := 0.04 # Grad/s pro Einheit Laufgeschwindigkeit
+# TODO Kampf: pro Treffer add_temperature(2.0) o.ä. aufrufen.
+
 var coyote_timer := 0.0
 var jump_buffer := 0.0
 var launch_velocity := 0.0
 
-const LIQUID_PARAMS := {"speed": 6.0, "accel": 40.0, "decel": 10.0, "air_decel": 5.0, "gravity": 15.0, "fall_mult": 1.8, "apex_mult": 0.5, "jump_velocity": 12.0}
+const LIQUID_PARAMS := {"speed": 6.0, "accel": 40.0, "decel": 10.0, "air_decel": 5.0, "gravity": 15.0, "fall_mult": 1.8, "apex_mult": 0.7, "jump_velocity": 12.0}
 const GAS_PARAMS := {"speed": 5.0, "accel": 25.0, "decel": 10.0, "air_decel": 10.0, "gravity": 0.0}
 const SOLID_PARAMS := {"speed": 5.0, "accel": 40.0, "decel": 5.0, "air_decel": 2.0, "gravity": 18.0, "fall_mult": 1.6, "jump_velocity": 8.5}
 
@@ -24,13 +39,15 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# ── State-Wechsel (Debug: 1/2/3) ─────────────────────
+	# ── State-Wechsel (Debug: 1/2/3 setzen die Temperatur passend) ──
 	if Input.is_action_just_pressed("debug_1"):
-		_set_state(State.LIQUID)
+		temperature = TEMP_NEUTRAL
 	if Input.is_action_just_pressed("debug_2"):
-		_set_state(State.GAS)
+		temperature = 100.0
 	if Input.is_action_just_pressed("debug_3"):
-		_set_state(State.SOLID)
+		temperature = 0.0
+
+	_apply_temperature(delta)
 
 	# ── Vertikal ──────────────────────────────────────────
 	if state == State.GAS:
@@ -83,6 +100,28 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target, rate * delta)
 
 	move_and_slide()
+
+
+func add_temperature(amount: float) -> void:
+	# ÖFFENTLICHER EINGRIFFSPUNKT. Temperatur-Zonen rufen das jeden Frame
+	# auf (add_temperature(rate * delta)), Kampf/Treffer genauso.
+	temperature = clampf(temperature + amount, 0.0, 100.0)
+
+
+func _apply_temperature(delta: float) -> void:
+	# 1) Drift Richtung Neutral – das ist das "Abkühlen" über Zeit.
+	temperature = move_toward(temperature, TEMP_NEUTRAL, TEMP_DRIFT * delta)
+	# 2) Reibung: Laufen wärmt den Blob.
+	temperature = minf(temperature + absf(velocity.x) * TEMP_MOVE_HEAT * delta, 100.0)
+	# 3) Zustands-Bänder: Wechsel nur, wenn die Grenze wirklich über-
+	#    schritten wurde (kein Flattern, da Drift weiter in dieselbe
+	#    Richtung läuft).
+	if temperature <= TEMP_SOLID and state != State.SOLID:
+		_set_state(State.SOLID)
+	elif temperature >= TEMP_GAS and state != State.GAS:
+		_set_state(State.GAS)
+	elif temperature > TEMP_SOLID and temperature < TEMP_GAS and state != State.LIQUID:
+		_set_state(State.LIQUID)
 
 
 func _set_state(new_state: State) -> void:

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dgjpm781fau72"]
+
+[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/player/level/temp_zone.gd" id="1_g512r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+
+[node name="Area3D" type="Area3D" unique_id=563360814]
+script = ExtResource("1_g512r")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=18779903]
+shape = SubResource("BoxShape3D_myq3r")

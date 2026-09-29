@@ -2,31 +2,33 @@
 
 [ext_resource type="Texture2D" uid="uid://ceq0cb16g86qi" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://d154dks3bbbal" path="res://scripts/player/player_movement.gd" id="1_dovo2"]
-[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scripts/player/body/body_liquid.gdshader" id="3_gmlin"]
+[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://shaders/player/body_liquid.gdshader" id="3_gmlin"]
 [ext_resource type="Script" uid="uid://d5gbsmk1j21d" path="res://scripts/player/body/body_controller.gd" id="3_p47bc"]
-[ext_resource type="Shader" uid="uid://dp3vj6kje2a8w" path="res://scripts/player/body/body_gas.gdshader" id="5_p47bc"]
+[ext_resource type="Shader" uid="uid://dp3vj6kje2a8w" path="res://shaders/player/body_gas.gdshader" id="5_p47bc"]
+[ext_resource type="Shader" uid="uid://bd5x6nt7gwfo8" path="res://shaders/player/body_solid.gdshader" id="6_75vfm"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
+size = Vector3(0.9, 0.9, 0.9)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_myq3r"]
+radius = 0.4
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gmlin"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0wfyh"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_75vfm"]
 render_priority = 0
 shader = ExtResource("3_gmlin")
-shader_parameter/shell_color = Color(0.35, 0.6, 1, 0.45)
-shader_parameter/surface_tint = Color(0.45, 0.8, 1, 1)
-shader_parameter/deep_tint = Color(0.08, 0.22, 0.45, 1)
-shader_parameter/rim_strength = 0.8
-shader_parameter/ca_strength = 1.0
+shader_parameter/water_color = Color(0.45, 0.58, 0.68, 0.08)
+shader_parameter/rim_strength = 1.0
 shader_parameter/ripple_amount = 0.02
 shader_parameter/ripple_speed = 2.5
 shader_parameter/detail_amount = 0.4
-shader_parameter/refraction_strength = 1.0
 shader_parameter/z_scale = 1.0
 shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
 [sub_resource type="SphereMesh" id="SphereMesh_dovo2"]
-material = SubResource("ShaderMaterial_gmlin")
+material = SubResource("ShaderMaterial_75vfm")
 height = 1.2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v4j66"]
@@ -34,6 +36,7 @@ render_priority = 0
 shader = ExtResource("5_p47bc")
 shader_parameter/gas_color = Color(0.93, 0.9, 0.78, 0.22)
 shader_parameter/density = 1.0
+shader_parameter/fog_strength = 3.0
 shader_parameter/ripple_amount = 0.04
 shader_parameter/ripple_speed = 1.6
 shader_parameter/z_scale = 1.0
@@ -42,32 +45,61 @@ shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 [sub_resource type="SphereMesh" id="SphereMesh_myq3r"]
 material = SubResource("ShaderMaterial_v4j66")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qek5x"]
+render_priority = 0
+shader = ExtResource("6_75vfm")
+shader_parameter/ice_color = Color(0.78, 0.9, 1, 0.55)
+shader_parameter/rim_strength = 1.0
+shader_parameter/z_scale = 1.0
+shader_parameter/spike_amount = 1.0
+shader_parameter/spike_max = 0.5
+shader_parameter/ripple_amount = 0.012
+shader_parameter/ripple_speed = 1.2
+shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_75vfm"]
+material = SubResource("ShaderMaterial_qek5x")
+
 [node name="Player" type="Node3D" unique_id=362691251]
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1978988717 groups=["player"]]
+axis_lock_linear_z = true
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
 script = ExtResource("1_dovo2")
 
 [node name="collision_liquid" type="CollisionShape3D" parent="Player" unique_id=650669634]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_o5qli")
 
 [node name="collision_gas" type="CollisionShape3D" parent="Player" unique_id=776815200]
-transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 shape = SubResource("SphereShape3D_myq3r")
+disabled = true
+
+[node name="collision_solid" type="CollisionShape3D" parent="Player" unique_id=402968298]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
+shape = SubResource("BoxShape3D_0wfyh")
 disabled = true
 
 [node name="Sprite3D" type="Sprite3D" parent="Player" unique_id=1025715645]
 visible = false
 texture = ExtResource("1_8afob")
 
-[node name="body_controller" type="Node3D" parent="Player" unique_id=31664511 node_paths=PackedStringArray("collision_liquid", "collision_gas")]
+[node name="body_controller" type="Node3D" parent="Player" unique_id=31664511 node_paths=PackedStringArray("collision_liquid", "collision_gas", "collision_solid")]
 script = ExtResource("3_p47bc")
 collision_liquid = NodePath("../collision_liquid")
 collision_gas = NodePath("../collision_gas")
+collision_solid = NodePath("../collision_solid")
 
 [node name="body_liquid" type="MeshInstance3D" parent="Player/body_controller" unique_id=684372269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0)
 mesh = SubResource("SphereMesh_dovo2")
 
 [node name="body_gas" type="MeshInstance3D" parent="Player/body_controller" unique_id=238542742]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.8, 0, 0, 0)
 mesh = SubResource("SphereMesh_myq3r")
+
+[node name="body_solid" type="MeshInstance3D" parent="Player/body_controller" unique_id=1159059954]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.5, 0, 0, 0)
+mesh = SubResource("SphereMesh_75vfm")

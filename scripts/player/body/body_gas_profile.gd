@@ -8,10 +8,11 @@ func _init() -> void:
 	point_count = 16
 	ring_radius = 1.0            # 2x! Fläche folgt automatisch (×4)
 	max_dist = 1.6                # Invariante: >= 1.15 * ring_radius
+	self_min_dist = 0.35          # Anti-Falten: Nicht-Nachbarn nie näher als das
 
 	# ── Federn ── (Knete-Design: Umfang hält, Kreis-Form wird NICHT erzwungen)
 	stiffness_edge = 0.2          # STARKE Haut: der Umfang bleibt erhalten
-	stiffness_diag = 0.03         # nur Anti-Falten, erzwingt keinen Kreis mehr
+	stiffness_diag = 0.1          # blockt scharfe Knickkanten (keine Falten-Starts), aber keine Kreis-Erzwingung
 	stiffness_center = 0.0        # Abstand der Punkte zur Mitte ist EGAL
 	stiffness_area = 0.05         # winzig: Volumen füllt sich nur ganz langsam wieder auf
 
