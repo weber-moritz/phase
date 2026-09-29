@@ -22,6 +22,8 @@ var stiffness_edge: float = 0.0
 var stiffness_diag: float = 0.0
 var stiffness_center: float = 0.0
 var stiffness_area: float = 0.0
+var anti_roll: float = 0.0   # tangentialer Zug zum Winkel-Slot: Anti-Raupen/-Rollen,
+							 # EIGENER Parameter (früher an stiffness_center gekoppelt)
 
 # ── Bewegung ──
 var gravity: float = 0.0
@@ -67,6 +69,7 @@ func lerp_between(a: BodyProfile, b: BodyProfile, t: float) -> void:
 	stiffness_diag = lerpf(a.stiffness_diag, b.stiffness_diag, t)
 	stiffness_center = lerpf(a.stiffness_center, b.stiffness_center, t)
 	stiffness_area = lerpf(a.stiffness_area, b.stiffness_area, t)
+	anti_roll = lerpf(a.anti_roll, b.anti_roll, t)
 	gravity = lerpf(a.gravity, b.gravity, t)
 	damping = lerpf(a.damping, b.damping, t)
 	push_strength = lerpf(a.push_strength, b.push_strength, t)

@@ -136,20 +136,26 @@ func solve_constraints(p: BodyProfile) -> void:
 
 			# ANTI-ROLL für ALLE Zustände: tangentialer Zug zum festen Winkel-Platz.
 			# Das Mesh rotiert nie mit -> der Ring darf also auch nicht rollen.
-			# Rein tangential (keine radiale Komponente!), Stärke skaliert mit
-			# stiffness_center: Gas (0.0) fließt frei, Eis sitzt fest im Slot.
+			# Rein tangential (keine radiale Komponente!). EIGENER Parameter
+			# anti_roll – entkoppelt von stiffness_center: Gas darf formlos
+			# bleiben (center = 0) OHNE zu raupen/rollen.
 			var theta := -PI + TAU * i / point_count
 			var idir := Vector3(cos(theta), sin(theta), 0.0)
 			var ideal := core + idir * _shape_radius(p, idir)
 			var corr := ideal - pos[i]
 			var tangent := Vector3(-c.y, c.x, 0.0) / cdist
-			pos[i] += tangent * corr.dot(tangent) * p.stiffness_center * 0.2
+			pos[i] += tangent * corr.dot(tangent) * p.anti_roll
 
 		# Explosions-Sicherung (Invariante: max_dist >= 1.15 * ring_radius)
+		# WEICH statt hart: Der Überschuss wird nur ANTEILIG abgebaut –
+		# der Punkt wird elastisch zurückgebremst, nicht zum Kern GESNAPPT.
+		# (Hartes Klemmen erzeugte beim großen weichen Gas sichtbare Rucke
+		# Richtung Kern, sobald Punkte an Wänden auseinanderströmten.)
 		var off := pos[i] - core
 		var olen := off.length()
 		if olen > p.max_dist:
-			pos[i] = core + off / olen * p.max_dist
+			var excess := olen - p.max_dist
+			pos[i] = core + off / olen * (olen - excess * 0.3)
 
 	# ── Anti-Selbstüberschneidung (Gas): Nicht-Nachbarn drängen sich weg ──
 	# Verhindert, dass der Ring IN SICH FALTE, ohne Kreis-Form zu erzwingen.

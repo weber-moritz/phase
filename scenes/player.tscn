@@ -97,7 +97,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 0)
 mesh = SubResource("SphereMesh_dovo2")
 
 [node name="body_gas" type="MeshInstance3D" parent="Player/body_controller" unique_id=238542742]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.8, 0, 0, 0)
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 0.8, 0, 0, 0)
 mesh = SubResource("SphereMesh_myq3r")
 
 [node name="body_solid" type="MeshInstance3D" parent="Player/body_controller" unique_id=1159059954]

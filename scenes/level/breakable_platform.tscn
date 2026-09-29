@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://b1q2dk1otad6b"]
+
+[ext_resource type="Script" uid="uid://dllldn41uitjv" path="res://scripts/player/level/breakable.gd" id="1_heruq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(1, 0.15, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v4j66"]
+size = Vector3(1, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_myq3r"]
+size = Vector3(0.2, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v4j66"]
+size = Vector3(1, 0.05, 1)
+
+[node name="BreakablePlatform" type="StaticBody3D" unique_id=1228158022 node_paths=PackedStringArray("visual")]
+script = ExtResource("1_heruq")
+min_run_speed = 2.0
+visual = NodePath("Node3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=580328464]
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="sensor" type="Area3D" parent="." unique_id=1827315627]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="sensor" unique_id=1234052845]
+shape = SubResource("BoxShape3D_v4j66")
+
+[node name="Node3D" type="Node3D" parent="." unique_id=1327265023]
+
+[node name="CSGMesh3D" type="CSGMesh3D" parent="Node3D" unique_id=1419272491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.40029928, 0, 0)
+mesh = SubResource("BoxMesh_myq3r")
+
+[node name="CSGMesh3D2" type="CSGMesh3D" parent="Node3D" unique_id=2145652570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11068317, 0, 0)
+mesh = SubResource("BoxMesh_myq3r")
+
+[node name="CSGMesh3D3" type="CSGMesh3D" parent="Node3D" unique_id=341742727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14818943, 0, 0)
+mesh = SubResource("BoxMesh_myq3r")
+
+[node name="CSGMesh3D4" type="CSGMesh3D" parent="Node3D" unique_id=1917145400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41252136, 0, 0)
+mesh = SubResource("BoxMesh_myq3r")
+
+[node name="CSGMesh3D5" type="CSGMesh3D" parent="Node3D" unique_id=625228890]
+mesh = SubResource("BoxMesh_v4j66")

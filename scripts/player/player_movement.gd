@@ -24,9 +24,9 @@ var coyote_timer := 0.0
 var jump_buffer := 0.0
 var launch_velocity := 0.0
 
-const LIQUID_PARAMS := {"speed": 6.0, "accel": 40.0, "decel": 10.0, "air_decel": 5.0, "gravity": 15.0, "fall_mult": 1.8, "apex_mult": 0.7, "jump_velocity": 12.0}
+const LIQUID_PARAMS := {"speed": 6.0, "accel": 40.0, "decel": 10.0, "air_decel": 5.0, "gravity": 15.0, "fall_mult": 1.8, "apex_mult": 0.8, "jump_velocity": 12.0}
 const GAS_PARAMS := {"speed": 5.0, "accel": 25.0, "decel": 10.0, "air_decel": 10.0, "gravity": 0.0}
-const SOLID_PARAMS := {"speed": 5.0, "accel": 40.0, "decel": 5.0, "air_decel": 2.0, "gravity": 18.0, "fall_mult": 1.6, "jump_velocity": 8.5}
+const SOLID_PARAMS := {"speed": 5.0, "accel": 40.0, "decel": 3.0, "air_decel": 2.0, "gravity": 18.0, "fall_mult": 1.6, "jump_velocity": 8.5}
 
 const JUMP_CUT := 0.5
 const COYOTE_TIME := 0.1
@@ -99,7 +99,19 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = move_toward(velocity.x, target, rate * delta)
 
+	# ── IMPACT-REPORT ──────────────────────────────────────
+	# Geschwindigkeit VOR move_and_slide festhalten – das ist die echte
+	# Anprall-Geschwindigkeit (nach der Kollision ist sie genullt).
+	# Alles, was wir dieses Frame getroffen haben, kriegt on_impact()
+	# gerufen – brüchige Plattformen (und später alles Mögliche)
+	# lauschen darauf.
+	var pre_velocity := velocity
 	move_and_slide()
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var hit_node := col.get_collider()
+		if hit_node and hit_node.has_method("on_impact"):
+			hit_node.on_impact(state, pre_velocity, col.get_normal())
 
 
 func add_temperature(amount: float) -> void:

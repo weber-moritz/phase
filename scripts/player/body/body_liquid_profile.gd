@@ -16,6 +16,7 @@ func _init() -> void:
 	stiffness_diag = 0.2           # Anti-Einknicken
 	stiffness_center = 0.03        # Einwärts-Bremse zum Kern
 	stiffness_area = 0.3           # Ballon-Druck: Plumpheits-Wächter
+	anti_roll = 0.006              # exakt der alte Wert (center 0.03 * 0.2): unverändert
 
 	# ── Bewegung ──
 	gravity = 70.0                 # Sackkraft

@@ -18,6 +18,7 @@ func _init() -> void:
 	stiffness_diag = 0.03
 	stiffness_center = 0.01       # SEHR träge Form-Rückkehr – Verformung hält deutlich länger
 	stiffness_area = 0.005        # kaum Volumen-Zwang
+	anti_roll = 0.002             # exakt der alte Wert (center 0.01 * 0.2): unverändert
 
 	# ── Bewegung ──
 	gravity = 6.0                # leicht – sackt kaum noch unter eigenem Gewicht

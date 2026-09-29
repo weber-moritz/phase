@@ -7,18 +7,25 @@ func _init() -> void:
 	# ── Maße ──
 	point_count = 16
 	ring_radius = 1.0            # 2x! Fläche folgt automatisch (×4)
-	max_dist = 1.6                # Invariante: >= 1.15 * ring_radius
-	self_min_dist = 0.35          # Anti-Falten: Nicht-Nachbarn nie näher als das
+	max_dist = 2.0                # mehr Luft: beim Auseinanderströmen an Wänden
+								  # wird der Rand nicht mehr Richtung Kern geklemmt
+	self_min_dist = 0.45          # Anti-Falten-Boden: Falten-Durchgriff blockt,
+								  # U-förmiges Quetschen durch Lücken bleibt frei
 
-	# ── Federn ── (Knete-Design: Umfang hält, Kreis-Form wird NICHT erzwungen)
+	# ── Federn ── (Knete-Design: Federn SCHWACH lassen = nichts wackelt.
+	# Die "Festigkeit" machen die Constraints oben, nicht die Federn.)
 	stiffness_edge = 0.2          # STARKE Haut: der Umfang bleibt erhalten
-	stiffness_diag = 0.1          # blockt scharfe Knickkanten (keine Falten-Starts), aber keine Kreis-Erzwingung
-	stiffness_center = 0.0        # Abstand der Punkte zur Mitte ist EGAL
-	stiffness_area = 0.05         # winzig: Volumen füllt sich nur ganz langsam wieder auf
+	stiffness_diag = 0.22         # Knickkanten TEUER: Falten können kaum starten
+	stiffness_center = 0.0        # KEIN Zug zur Mitte: der Blob bleibt in der
+								  # Form, die er hat – kein Zurückschnappen
+	stiffness_area = 0.05         # minimal: kein aktives Refill, kein Drücken
+	anti_roll = 0.05              # Raupen/Rollen-Schutz: Punkte kriechen nicht mehr
+								  # um den Kern – Form bleibt trotzdem vergesslich
 
 	# ── Bewegung ──
 	gravity = 0.0                # schwerelos: kein Auftrieb, kein Sinken
-	damping = 0.80                # Achtung: KLEINER = stärker gedämpft. Killt Rückprall-Energie
+	damping = 0.78                # Achtung: KLEINER = stärker gedämpft. Killt
+								  # Rebound-Energie -> nichts juggelt nach
 	push_strength = 70.0          # STARK: Blob drückt sich sichtbar in die Ecke, wo du hinhältst
 	push_vertical = 1.0           # auch hoch/runter drücken (Ecken unten/oben!)
 	max_step = 0.25
