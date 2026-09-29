@@ -16,6 +16,10 @@ var edge_length := 0.0
 var diag_length := 0.0
 var target_area := 0.0
 
+# TATSÄCHLICH gemessene Ringfläche (nach solve_area) –
+# der Controller lernt daraus die Gas-Dichte (Quetschung).
+var current_area := 0.0
+
 # Ausgabe für den Controller (build_output)
 var ring_local := PackedVector3Array()
 var out_width := 1.0
@@ -33,6 +37,7 @@ func derive_measures(p: BodyProfile) -> void:
 	edge_length = 2.0 * p.ring_radius * sin(PI / point_count)
 	diag_length = 2.0 * p.ring_radius * sin(TAU / point_count)
 	target_area = 0.5 * point_count * p.ring_radius * p.ring_radius * sin(TAU / point_count)
+	current_area = target_area
 
 
 func reset(center: Vector3, p: BodyProfile) -> void:
@@ -50,11 +55,11 @@ func teleport(center: Vector3, p: BodyProfile) -> void:
 
 
 func update_core(center: Vector3, input_dir: Vector2, p: BodyProfile) -> void:
-	# Kern-Ziel: Spielermitte + Input-Richtung * LOOKAHEAD.
-	# Ohne Input pendelt der Kern in die Mitte zurück.
-	var target := center
+	# Kern-Ziel: Spielermitte + core_bias (Gas: Kern-Anker über der Mitte, Review #7)
+	# + Input-Richtung * LOOKAHEAD. Ohne Input ruht der Kern im Bias-Punkt.
+	var target := center + p.core_bias
 	if input_dir.length() > 0.1:
-		target = center + Vector3(input_dir.x, input_dir.y, 0.0).normalized() * p.core_lookahead
+		target += Vector3(input_dir.x, input_dir.y, 0.0).normalized() * p.core_lookahead
 
 	var vel := (core - core_old) * p.core_damping
 	# Review-Merge #8: dauerhafter Kern-Speed-Cap gegen Übergangs-Zucken
@@ -74,9 +79,11 @@ func advect(disp: Vector3, p: BodyProfile) -> void:
 	core_old += disp
 
 
-func integrate(delta: float, push_dir: float, p: BodyProfile) -> void:
+func integrate(delta: float, push_dir: Vector2, p: BodyProfile) -> void:
+	# push_dir: x = links/rechts (wie immer), y = hoch/runter (Gas: push_vertical > 0).
+	# Bei flüssig ist push_dir.y immer 0 -> identisches Verhalten wie vorher.
 	var g := -p.gravity * delta * delta
-	var px := push_dir * p.push_strength * delta * delta
+	var pf := push_dir * p.push_strength * delta * delta
 	for i in point_count:
 		var vel := (pos[i] - old_pos[i]) * p.damping
 		# ANTI-ZERREISSEN: kein Punkt bewegt sich je mehr als max_step pro Frame
@@ -84,7 +91,7 @@ func integrate(delta: float, push_dir: float, p: BodyProfile) -> void:
 		if vl > p.max_step:
 			vel = vel / vl * p.max_step
 		old_pos[i] = pos[i]
-		pos[i] += vel + Vector3(px, g, 0.0)
+		pos[i] += vel + Vector3(pf.x, pf.y + g, 0.0)
 
 
 func solve_constraints(p: BodyProfile) -> void:
@@ -128,6 +135,7 @@ func solve_area(p: BodyProfile) -> void:
 		var j := (i + 1) % point_count
 		a += pos[i].x * pos[j].y - pos[j].x * pos[i].y
 	a = absf(a) * 0.5
+	current_area = a   # Messwert fürs Gas-Feed (vor dem Early-Return!)
 
 	var deficit := (target_area - a) / target_area * p.stiffness_area
 	if absf(deficit) < 0.001:
@@ -145,8 +153,23 @@ func solve_area(p: BodyProfile) -> void:
 		pos[j] += Vector3(nx, ny, 0.0)
 
 
-func solve_collisions(space_state: PhysicsDirectSpaceState3D, player_rid: RID, p: BodyProfile) -> void:
+func solve_collisions(space_state: PhysicsDirectSpaceState3D, player_rid: RID, p: BodyProfile, center: Vector3) -> void:
 	for i in point_count:
+		if p.radial_collide:
+			# GAS-Modus: Strahl vom Spielerzentrum zum Punkt.
+			# Das Zentrum ist dank des kleinen Gas-Colliders IMMER wandfrei –
+			# deshalb findet dieser Strahl auch Punkte, die schon IN einer
+			# Wand stecken. (Der alte Vorwärts-Strahl war dort blind: advect
+			# zieht pos UND old_pos gemeinsam in die Wand, der Strahl lag
+			# komplett im Wandinneren -> kein Treffer -> Punkt blieb drin.)
+			var radial := PhysicsRayQueryParameters3D.create(center, pos[i])
+			radial.exclude = [player_rid]
+			var radial_hit := space_state.intersect_ray(radial)
+			if radial_hit:
+				_snap_to_surface(i, radial_hit, p)
+			continue
+
+		# FLÜSSIG-Modus: unverändert (Regression-Schutz).
 		if pos[i] == old_pos[i]:
 			continue
 		var query := PhysicsRayQueryParameters3D.create(old_pos[i], pos[i])
@@ -154,12 +177,19 @@ func solve_collisions(space_state: PhysicsDirectSpaceState3D, player_rid: RID, p
 		var hit := space_state.intersect_ray(query)
 		if not hit:
 			continue
-		var n: Vector3 = hit.normal
-		var vel := pos[i] - old_pos[i]
-		pos[i] = hit.position + n * p.margin
-		var vn := vel.dot(n)
-		var slide := vel - n * vn
-		old_pos[i] = pos[i] - slide * p.floor_friction
+		_snap_to_surface(i, hit, p)
+
+
+func _snap_to_surface(i: int, hit: Dictionary, p: BodyProfile) -> void:
+	# Gemeinsame Auflösung eines Treffers für beide Modi:
+	# Punkt auf Wandfläche + margin, Normalen-Anteil der Bewegung killen,
+	# Tangential-Anteil mit floor_friction behalten (gleiten statt kleben).
+	var n: Vector3 = hit.normal
+	var vel := pos[i] - old_pos[i]
+	pos[i] = hit.position + n * p.margin
+	var vn := vel.dot(n)
+	var slide := vel - n * vn
+	old_pos[i] = pos[i] - slide * p.floor_friction
 
 
 func apply_landing_kick(center: Vector3, kick: float) -> void:

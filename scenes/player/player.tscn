@@ -2,8 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://ceq0cb16g86qi" path="res://icon.svg" id="1_8afob"]
 [ext_resource type="Script" uid="uid://d154dks3bbbal" path="res://scripts/player/player_movement.gd" id="1_dovo2"]
-[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scenes/player/discarded/blob.gdshader" id="3_gmlin"]
-[ext_resource type="Script" uid="uid://d5gbsmk1j21d" path="res://scenes/player/body/bpdy_controller.gd" id="3_p47bc"]
+[ext_resource type="Shader" uid="uid://kgekg1fljaoq" path="res://scripts/player/body/body_liquid.gdshader" id="3_gmlin"]
+[ext_resource type="Script" uid="uid://d5gbsmk1j21d" path="res://scripts/player/body/body_controller.gd" id="3_p47bc"]
+[ext_resource type="Shader" uid="uid://dp3vj6kje2a8w" path="res://scripts/player/body/body_gas.gdshader" id="5_p47bc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5qli"]
 
@@ -28,7 +29,18 @@ shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 material = SubResource("ShaderMaterial_gmlin")
 height = 1.2
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v4j66"]
+render_priority = 0
+shader = ExtResource("5_p47bc")
+shader_parameter/gas_color = Color(0.93, 0.9, 0.78, 0.22)
+shader_parameter/density = 1.0
+shader_parameter/ripple_amount = 0.04
+shader_parameter/ripple_speed = 1.6
+shader_parameter/z_scale = 1.0
+shader_parameter/ring = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
 [sub_resource type="SphereMesh" id="SphereMesh_myq3r"]
+material = SubResource("ShaderMaterial_v4j66")
 
 [node name="Player" type="Node3D" unique_id=362691251]
 
@@ -58,5 +70,4 @@ mesh = SubResource("SphereMesh_dovo2")
 
 [node name="body_gas" type="MeshInstance3D" parent="Player/body_controller" unique_id=238542742]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0)
-visible = false
 mesh = SubResource("SphereMesh_myq3r")
