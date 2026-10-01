@@ -7,20 +7,18 @@ transparency = 1
 material = SubResource("StandardMaterial3D_ttpfa")
 
 [node name="CPUParticles3D" type="CPUParticles3D" unique_id=2101146040]
-transform = Transform3D(1.8, 0, 0, 0, 0.3, 0, 0, 0, 0.8, 0, 0, 0)
-emitting = false
-amount = 50
-lifetime = 10.26
+amount = 66
+lifetime = 5.26
+preprocess = 5.95
 explosiveness = 0.4
-randomness = 0.35
-lifetime_randomness = 0.4
+randomness = 0.82
+lifetime_randomness = 0.5
 mesh = SubResource("QuadMesh_ttpfa")
 emission_shape = 3
-emission_box_extents = Vector3(1, 1, 1)
+emission_box_extents = Vector3(1.8, 0.3, 0.8)
 spread = 58.03
 flatness = 0.12
 gravity = Vector3(0, -0.885, 0)
 initial_velocity_max = 0.2
 scale_amount_min = 0.2
 scale_amount_max = 1.2
-color = Color(0.65012825, 0.6501283, 0.65012825, 0.16078432)

@@ -12,10 +12,10 @@ func _ready() -> void:
 	area.body_entered.connect(_on_area_body_entered)
 
 func _on_area_body_entered(body: Node3D) -> void:
-	print("EXIT feuert: ", body.name)   # TESTZEILE – nach dem Fix wieder raus
+	#print("EXIT feuert: ", body.name)   # TESTZEILE – nach dem Fix wieder raus
 	if not body.is_in_group("player"):
 		return
 	if next_scene == null:
-		push_error("Exit: next_scene fehlt (obwohl schon geprüft — huh?)")
+		push_error("Exit: next_scene fehlt")
 		return
 	get_tree().change_scene_to_packed(next_scene)

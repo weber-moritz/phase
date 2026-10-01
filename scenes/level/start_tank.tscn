@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://ck3jrvm5cmhr4"]
+
+[ext_resource type="PackedScene" uid="uid://dk4khmnmvbcg1" path="res://assets/level/tank.glb" id="1_h2h0k"]
+[ext_resource type="Script" uid="uid://wj228cshtd4p" path="res://scripts/level/start_tank.gd" id="1_jy2hd"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(1.3256836, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v4j66"]
+size = Vector3(1.5380249, 0.8914795, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxpsn"]
+size = Vector3(0.7368164, 3.8023682, 1)
+
+[node name="StartTank" type="Node3D" unique_id=1352831234 node_paths=PackedStringArray("glass_model")]
+script = ExtResource("1_jy2hd")
+glass_model = NodePath("tank")
+
+[node name="tank" parent="." unique_id=864848118 instance=ExtResource("1_h2h0k")]
+
+[node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1451472781]
+lock_rotation = true
+freeze = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=1855390273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09399414, 0.11354202, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="RigidBody3D" unique_id=1532941654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05996704, 2.8866284, 0)
+shape = SubResource("BoxShape3D_v4j66")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="RigidBody3D" unique_id=672622585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8684082, 1.4011841, 0)
+shape = SubResource("BoxShape3D_uxpsn")
+
+[node name="spawn" type="Marker3D" parent="." unique_id=35483633]
+
+[editable path="tank"]

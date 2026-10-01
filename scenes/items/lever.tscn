@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://jbg0vy4yy0sh"]
+
+[ext_resource type="Script" uid="uid://dcgwysquqccjw" path="res://scripts/items/lever.gd" id="1_2lxta"]
+[ext_resource type="PackedScene" uid="uid://71p2y1rm3gfu" path="res://assets/level/lever.glb" id="1_kshgm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(1, 1.2, 1.5)
+
+[node name="lever" type="Node3D" unique_id=1776042485 node_paths=PackedStringArray("arm", "interaction_area")]
+script = ExtResource("1_2lxta")
+arm = NodePath("lever/lever_shaft")
+interaction_area = NodePath("Area3D")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=1788986044]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=343760490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45660293, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="lever" parent="." unique_id=1813586513 instance=ExtResource("1_kshgm")]
+
+[editable path="lever"]

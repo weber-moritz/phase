@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://dfivkh4u8x6og"]
+
+[ext_resource type="PackedScene" uid="uid://diortdtg3f7ee" path="res://assets/level/cold-vent.glb" id="1_dqw87"]
+[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/items/temp_zone.gd" id="1_teul6"]
+[ext_resource type="PackedScene" uid="uid://8a53ugfplmn4" path="res://assets/level/heat-vent.glb" id="2_acj6q"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ncc4s"]
+size = Vector3(1.8000001, 3.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(2, 0.3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v4j66"]
+size = Vector3(0.4, 0.1, 1)
+
+[node name="temperature_changer" type="Area3D" unique_id=877671057]
+script = ExtResource("1_teul6")
+
+[node name="cold-vent" parent="." unique_id=845603758 instance=ExtResource("1_dqw87")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4894266, 0)
+
+[node name="heat-vent" parent="." unique_id=549614169 instance=ExtResource("2_acj6q")]
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1779629472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.940697e-08, 1.8174729, 0)
+shape = SubResource("BoxShape3D_ncc4s")
+
+[node name="RigidBody3D" type="RigidBody3D" parent="." unique_id=1879400019]
+lock_rotation = true
+freeze = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D" unique_id=194581465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.049999982, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="RigidBody3D" unique_id=2081824729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="RigidBody3D" unique_id=1916566592]
+transform = Transform3D(0.7660445, -0.6427877, 0, 0.6427877, 0.7660445, 0, 0, 0, 1, -1.1188631, -0.06620353, 0)
+shape = SubResource("BoxShape3D_v4j66")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="RigidBody3D" unique_id=1749125601]
+transform = Transform3D(0.76604456, 0.64278764, 0, -0.64278764, 0.76604456, 0, 0, 0, 1, 1.119, -0.06656865, 0)
+shape = SubResource("BoxShape3D_v4j66")
