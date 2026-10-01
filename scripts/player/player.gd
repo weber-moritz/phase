@@ -20,6 +20,18 @@ const TEMP_DRIFT := 0.8      # Grad/s Richtung Neutral (~30s Zustands-Budget)
 const TEMP_MOVE_HEAT := 0.04 # Grad/s pro Einheit Laufgeschwindigkeit
 # TODO Kampf: pro Treffer add_temperature(2.0) o.ä. aufrufen.
 
+# ── VERSCHMUTZUNG ──────────────────────────────────────────────
+# 0 = klares Wasser, 100 = komplett dreckig -> Kaputt.
+# Gleiche Architektur wie Temperatur: ein Wert, viele Schreiber.
+# Dreckquellen (Zonen, Gegner, Umgebung) rufen add_pollution() auf.
+# Reinigen kommt später über saubere Zonen/Mechaniken (clean()).
+var pollution := 0.0
+const POLLUTION_MAX := 100.0
+
+# ── CHECKPOINT ──────────────────────────────────────────────
+# Letzte berührte Filtration-Station; Startwert = Spawn-Punkt.
+var checkpoint: Vector3
+
 var coyote_timer := 0.0
 var jump_buffer := 0.0
 var launch_velocity := 0.0
@@ -33,19 +45,31 @@ const COYOTE_TIME := 0.1
 const JUMP_BUFFER := 0.12
 const APEX_RATIO := 0.1
 
+const DEBUG_CHANGE_PHASE := false
+const DEBUG_DIE := true
+const DEBUG_POLLUTION := false  # Test-Dreck: Blob crept nach 50s garantiert
 
 func _ready() -> void:
+	checkpoint = global_position
 	_set_state(State.LIQUID)
 
 
 func _physics_process(delta: float) -> void:
+	if DEBUG_POLLUTION:
+		add_pollution(2.0 * delta)
+
+	if DEBUG_DIE:
+		if Input.is_action_just_pressed("debug_1"):
+			die()
+
 	# ── State-Wechsel (Debug: 1/2/3 setzen die Temperatur passend) ──
-	if Input.is_action_just_pressed("debug_1"):
-		temperature = TEMP_NEUTRAL
-	if Input.is_action_just_pressed("debug_2"):
-		temperature = 100.0
-	if Input.is_action_just_pressed("debug_3"):
-		temperature = 0.0
+	if DEBUG_CHANGE_PHASE:
+		if Input.is_action_just_pressed("debug_1"):
+			temperature = TEMP_NEUTRAL
+		if Input.is_action_just_pressed("debug_2"):
+			temperature = 100.0
+		if Input.is_action_just_pressed("debug_3"):
+			temperature = 0.0
 
 	_apply_temperature(delta)
 
@@ -60,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			coyote_timer = maxf(coyote_timer - delta, 0.0)
 
-		if Input.is_action_just_pressed("move_up"):
+		if Input.is_action_just_pressed("jump"):
 			jump_buffer = JUMP_BUFFER
 		else:
 			jump_buffer = maxf(jump_buffer - delta, 0.0)
@@ -75,13 +99,13 @@ func _physics_process(delta: float) -> void:
 
 		if jump_buffer > 0.0 and coyote_timer > 0.0:
 			velocity.y = params["jump_velocity"]
-			if not Input.is_action_pressed("move_up"):
+			if not Input.is_action_pressed("jump"):
 				velocity.y *= JUMP_CUT
 			launch_velocity = velocity.y
 			jump_buffer = 0.0
 			coyote_timer = 0.0
 
-		if Input.is_action_just_released("move_up") and velocity.y > 0.0:
+		if Input.is_action_just_released("jump") and velocity.y > 0.0:
 			velocity.y *= JUMP_CUT
 			launch_velocity *= JUMP_CUT
 
@@ -118,6 +142,27 @@ func add_temperature(amount: float) -> void:
 	# ÖFFENTLICHER EINGRIFFSPUNKT. Temperatur-Zonen rufen das jeden Frame
 	# auf (add_temperature(rate * delta)), Kampf/Treffer genauso.
 	temperature = clampf(temperature + amount, 0.0, 100.0)
+
+
+func add_pollution(amount: float) -> void:
+	# ÖFFENTLICHER EINGRIFFSPUNKT für alle Dreck-Quellen.
+	pollution = clampf(pollution + amount, 0.0, POLLUTION_MAX)
+	if pollution >= POLLUTION_MAX:
+		die()
+
+
+func clean(amount: float) -> void:
+	# ÖFFENTLICHER EINGRIFFSPUNKT für spätere Wasch-Mechaniken
+	# (Klarwasser-Zonen, Regentropfen, Checkpoints).
+	pollution = clampf(pollution - amount, 0.0, POLLUTION_MAX)
+
+
+func die() -> void:
+	# Respawn am Checkpoint, Wasser klar, Bewegung stoppen.
+	# Temperatur bleibt bewusst – der Drift zieht sie eh Richtung Neutral.
+	global_position = checkpoint
+	velocity = Vector3.ZERO
+	pollution = 0.0
 
 
 func _apply_temperature(delta: float) -> void:

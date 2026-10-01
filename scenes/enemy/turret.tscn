@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://b3icr1ekvcd4o"]
+
+[ext_resource type="Script" uid="uid://dm1jt6wuqb4r3" path="res://scripts/enemy/turret.gd" id="1_b5rvg"]
+[ext_resource type="PackedScene" uid="uid://5pbkdq2fx5ja" path="res://assets/level/turret.glb" id="1_mklmb"]
+[ext_resource type="PackedScene" uid="uid://dp2sw05y4o06j" path="res://scenes/enemy/projectile.tscn" id="2_57le0"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_myq3r"]
+height = 1.0
+radius = 7.0
+
+[node name="Turret" type="Node3D" unique_id=300836578 node_paths=PackedStringArray("vision", "muzzle", "head")]
+script = ExtResource("1_b5rvg")
+vision = NodePath("Area3D")
+muzzle = NodePath("turret/head/SpotLight3D/Marker3D")
+projectile_scene = ExtResource("2_57le0")
+head = NodePath("turret/head")
+projectile_speed = 12.0
+
+[node name="turret" parent="." unique_id=605630206 instance=ExtResource("1_mklmb")]
+
+[node name="SpotLight3D" type="SpotLight3D" parent="turret/head" parent_id_path=PackedInt32Array(605630206, 302208158) index="0" unique_id=828886992]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.29832435, 0.32687694, -0.0043396326)
+light_color = Color(0.81129783, 0.87114894, 0.85226715, 1)
+light_energy = 1.605
+spot_range = 354.86
+spot_attenuation = 1.23
+spot_angle = 35.82
+
+[node name="Marker3D" type="Marker3D" parent="turret/head/SpotLight3D" unique_id=235116032]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.811974e-09, -0.3430714, -0.22447181)
+
+[node name="Area3D" type="Area3D" parent="." unique_id=269370466]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=2092256741]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+shape = SubResource("CylinderShape3D_myq3r")
+
+[editable path="turret"]

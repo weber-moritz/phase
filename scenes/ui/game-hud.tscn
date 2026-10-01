@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cd11exl0pra5r"]
+
+[ext_resource type="PackedScene" uid="uid://boftn3m0cy06n" path="res://scenes/ui/value-bar.tscn" id="1_7wg5i"]
+
+[sub_resource type="Gradient" id="Gradient_7wg5i"]
+offsets = PackedFloat32Array(0, 0.1838843, 0.50619835, 0.88842976, 1)
+colors = PackedColorArray(0.28501537, 0.4148348, 0.6622494, 1, 0.3945831, 0.45165843, 0.6251057, 1, 0.644, 0.6766667, 0.7, 1, 0.8597528, 0.40518832, 0.2141968, 1, 0.86, 0.30100003, 0.215, 1)
+
+[sub_resource type="Gradient" id="Gradient_dxgcp"]
+offsets = PackedFloat32Array(0, 0.29132232, 0.7892562, 1)
+colors = PackedColorArray(0.47284156, 0.6017323, 0.7176891, 1, 0.6052502, 0.657286, 0.70883214, 1, 0.67753804, 0.47312558, 0.30939913, 1, 0.6200175, 0.3531202, 0.1500225, 1)
+
+[node name="GameHud" type="CanvasLayer" unique_id=245311444]
+
+[node name="temp_bar" parent="." unique_id=830244001 instance=ExtResource("1_7wg5i")]
+offset_left = 10.0
+offset_top = 7.0
+offset_right = 10.0
+offset_bottom = 7.0
+value_property = "temperature"
+fill_gradient = SubResource("Gradient_7wg5i")
+show_zone_marks = true
+
+[node name="poll_bar" parent="." unique_id=476272531 instance=ExtResource("1_7wg5i")]
+offset_left = 10.0
+offset_top = 58.0
+offset_right = 10.0
+offset_bottom = 58.0
+fill_gradient = SubResource("Gradient_dxgcp")

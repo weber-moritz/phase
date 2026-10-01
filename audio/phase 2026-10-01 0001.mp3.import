@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://r6d1bgt7dea7"
+path="res://.godot/imported/phase 2026-10-01 0001.mp3-76ca9e5ea393a3efd277966f62d6aa63.mp3str"
+
+[deps]
+
+source_file="res://audio/phase 2026-10-01 0001.mp3"
+dest_files=["res://.godot/imported/phase 2026-10-01 0001.mp3-76ca9e5ea393a3efd277966f62d6aa63.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

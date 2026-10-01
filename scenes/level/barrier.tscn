@@ -1,75 +1,18 @@
 [gd_scene format=3 uid="uid://c40xy8yn5gcr2"]
 
+[ext_resource type="PackedScene" uid="uid://7x506qyerqyu" path="res://assets/level/vent.glb" id="1_1jue4"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(1.3359375, 1.1525879, 0.99694824)
 
 [node name="Barrier" type="Node3D" unique_id=98379795]
+
+[node name="vent" parent="." unique_id=1147194124 instance=ExtResource("1_1jue4")]
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=904906302]
 collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=203477701]
-transform = Transform3D(0.7, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+transform = Transform3D(0.7, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0.6917506, -0.0019073486)
 shape = SubResource("BoxShape3D_myq3r")
-
-[node name="Node3D" type="Node3D" parent="StaticBody3D" unique_id=1936682849]
-
-[node name="CSGBox3D3" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=795805907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20067963, 0, 0.5698587)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D4" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=2040285169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01611343, 0, 0.5698587)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D5" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=505813777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27505448, 0, 0.5698587)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D7" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=923104628]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.31031185, 0, 0.36913466)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D8" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=480335749]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.3183782, 0, 0.113113165)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D9" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1303653722]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.32823914, 0, -0.199866)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D10" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1090318594]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.3350662, 0, -0.41655153)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D11" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1719907817]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.34322047, 0, -0.67536414)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D12" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1694732809]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, -0.35043508, 0, -0.9043501)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D13" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=695197205]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.34311783, 0, 0.36913466)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D14" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1351904422]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.33505148, 0, 0.113113165)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D15" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1227625129]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.32519054, 0, -0.199866)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D16" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=2055313856]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.3183635, 0, -0.41655153)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D17" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=150065994]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.3102092, 0, -0.67536414)
-size = Vector3(0.1, 1, 0.1)
-
-[node name="CSGBox3D18" type="CSGBox3D" parent="StaticBody3D/Node3D" unique_id=1585809523]
-transform = Transform3D(-0.031491004, 0, 0.999504, 0, 1, 0, -0.999504, 0, -0.031491004, 0.3029946, 0, -0.9043501)
-size = Vector3(0.1, 1, 0.1)

@@ -9,7 +9,7 @@ render_mode blend_mix, cull_disabled, depth_draw_always;
 uniform vec4 ice_color : source_color = vec4(0.84, 0.87, 0.92, 0.55); // Grauweiß, Farbe abgeschwächt
 uniform float rim_strength = 1.0;     // weiße Kanten-Highlights
 uniform float z_scale = 1.0;
-uniform float spike_amount = 1.0;     // 0..1 Zacken-Wachstum (Controller)
+uniform float spike_amount = 0.4;     // 0..1 Zacken-Wachstum (Controller)
 uniform float spike_max = 0.5;        // AMPLITUDEN-KNOBB
 uniform float ripple_amount = 0.012;  // leichte Schleich-Wellen
 uniform float ripple_speed = 1.2;     // träge

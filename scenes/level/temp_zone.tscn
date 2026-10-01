@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dgjpm781fau72"]
 
-[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/player/level/temp_zone.gd" id="1_g512r"]
+[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/level/temp_zone.gd" id="1_g512r"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
 

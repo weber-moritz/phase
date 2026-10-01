@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dp2sw05y4o06j"]
+
+[ext_resource type="Script" uid="uid://db44l3c4hciwn" path="res://scripts/enemy/projectile.gd" id="1_gopfk"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_myq3r"]
+radius = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+emission_enabled = true
+emission = Color(0.55297726, 0.7361232, 0.666824, 1)
+emission_energy_multiplier = 2.07
+disable_receive_shadows = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_myq3r"]
+material = SubResource("StandardMaterial3D_85g3d")
+
+[node name="Projectile" type="Area3D" unique_id=1762788606]
+script = ExtResource("1_gopfk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=57884678]
+shape = SubResource("SphereShape3D_myq3r")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=191736330]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
+mesh = SubResource("SphereMesh_myq3r")

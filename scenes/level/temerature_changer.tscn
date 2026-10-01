@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dfivkh4u8x6og"]
+
+[ext_resource type="PackedScene" uid="uid://diortdtg3f7ee" path="res://assets/level/cold-vent.glb" id="1_dqw87"]
+[ext_resource type="PackedScene" uid="uid://8a53ugfplmn4" path="res://assets/level/heat-vent.glb" id="2_acj6q"]
+[ext_resource type="PackedScene" uid="uid://dgjpm781fau72" path="res://scenes/level/temp_zone.tscn" id="3_acj6q"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ncc4s"]
+size = Vector3(1.8000001, 3.5, 1)
+
+[node name="TemeratureChanger" type="Node3D" unique_id=1981277170]
+
+[node name="cold-vent" parent="." unique_id=845603758 instance=ExtResource("1_dqw87")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4894266, 0)
+
+[node name="heat-vent" parent="." unique_id=549614169 instance=ExtResource("2_acj6q")]
+
+[node name="Area3D" parent="." unique_id=563360814 instance=ExtResource("3_acj6q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.067473, 0)
+script = null
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Area3D" unique_id=1779629472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.940697e-08, -0.25, 0)
+shape = SubResource("BoxShape3D_ncc4s")

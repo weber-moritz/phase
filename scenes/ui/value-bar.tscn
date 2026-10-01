@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://boftn3m0cy06n"]
+
+[ext_resource type="Script" uid="uid://bvy83smahmy8t" path="res://scripts/ui/value-bar.gd" id="1_k8vek"]
+
+[node name="value bar" type="Control" unique_id=830244001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -19.0
+offset_right = -3.0
+offset_bottom = -19.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_k8vek")
+
+[node name="BG" type="ColorRect" parent="." unique_id=384675031]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 19.0
+offset_right = 603.0
+offset_bottom = 119.0
+scale = Vector2(0.43022636, 0.42789766)
+color = Color(0.12, 0.12, 0.12, 0.7137255)
+
+[node name="Fill" type="ColorRect" parent="." unique_id=1546377300]
+layout_mode = 0
+offset_left = 7.999999
+offset_top = 24.000004
+offset_right = 584.0
+offset_bottom = 102.0
+scale = Vector2(0.43022636, 0.42789766)
+
+[node name="ZoneMarks" type="Control" parent="." unique_id=2142092329]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Mark25" type="ColorRect" parent="ZoneMarks" unique_id=384853304]
+layout_mode = 0
+offset_left = 69.0
+offset_top = 19.000002
+offset_right = 80.621796
+offset_bottom = 119.0
+scale = Vector2(0.43022636, 0.42789766)
+color = Color(0.77, 0.77, 0.77, 0.627451)
+
+[node name="Mark75" type="ColorRect" parent="ZoneMarks" unique_id=1365407660]
+layout_mode = 0
+offset_left = 199.0
+offset_top = 19.000002
+offset_right = 210.6218
+offset_bottom = 119.0
+scale = Vector2(0.43022636, 0.42789766)
+color = Color(0.77, 0.77, 0.77, 0.627451)

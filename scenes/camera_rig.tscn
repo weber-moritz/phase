@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bha7mjst6201f"]
 
-[ext_resource type="Script" uid="uid://t26edbvpuua4" path="res://scripts/camera_rig.gd" id="1_txy7i"]
+[ext_resource type="Script" uid="uid://t26edbvpuua4" path="res://scripts/player/camera_rig.gd" id="1_txy7i"]
 
 [node name="CameraRig" type="Node3D" unique_id=1786413537]
 script = ExtResource("1_txy7i")
@@ -29,10 +29,10 @@ spot_attenuation = 0.16
 spot_angle = 35.69048
 
 [node name="SpotLight3D3" type="SpotLight3D" parent="." unique_id=184004497]
-transform = Transform3D(1, 0, 0, 0, 0.96063817, 0.27780297, 0, -0.27780297, 0.96063817, 0, 9.404693, 0)
-light_energy = 0.1
+transform = Transform3D(1, 0, 0, 0, 0.9443133, 0.32904768, 0, -0.32904768, 0.9443133, 0, 9.404693, 0)
+light_energy = 0.478
 light_indirect_energy = 2.0
 light_size = 0.01
-spot_range = 19.205
+spot_range = 79.21467
 spot_attenuation = 0.16
-spot_angle = 70.0
+spot_angle = 59.928345

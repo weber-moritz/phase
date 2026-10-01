@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://b2y732lhybdf2"]
+
+[ext_resource type="PackedScene" uid="uid://b1x6vsmmhd7bt" path="res://assets/level/exit.glb" id="1_n7uep"]
+[ext_resource type="Script" uid="uid://cpogn38es8i2e" path="res://scripts/level/exit.gd" id="1_pe3f5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pe3f5"]
+size = Vector3(20, 5.9681396, 4.841797)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(9.694031, 6.554199, 5.0563965)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mdr8m"]
+size = Vector3(6, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bxms7"]
+size = Vector3(12.700256, 2.4267578, 1)
+
+[node name="Exit" type="Node3D" unique_id=1744973825 node_paths=PackedStringArray("area")]
+script = ExtResource("1_pe3f5")
+area = NodePath("Area3D")
+
+[node name="exit" parent="." unique_id=30470233 instance=ExtResource("1_n7uep")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=245890189]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=994975218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.063084, -3.222474, -0.4638672)
+shape = SubResource("BoxShape3D_pe3f5")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="StaticBody3D" unique_id=1145980350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3470154, 7.572776, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=658061243]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1999350127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.421699, 2.6257277, 0)
+shape = SubResource("BoxShape3D_mdr8m")
+debug_color = Color(0.96035904, 1.540184e-06, 0.51918983, 0.41960785)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Area3D" unique_id=1694557722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8005304, 6.4419117, 0)
+shape = SubResource("BoxShape3D_bxms7")
+debug_color = Color(0.9702987, 0, 0.45882827, 0.41960785)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=976474356]
+transform = Transform3D(-0.2951623, -0.71862894, 0.6296441, -0.30502456, 0.69539374, 0.6506824, -0.90544975, 0, -0.4244535, 9.324041, 14.355204, -4.7160645)
+light_color = Color(0.9616882, 0.8714366, 0.6801565, 1)
+light_energy = 15.267
+light_indirect_energy = 5.877
+light_volumetric_fog_energy = 5.715
+light_size = 0.05
+light_specular = 9.447
+shadow_enabled = true
+spot_range = 36.267963
+spot_attenuation = 0.45
+spot_angle = 38.86
+
+[node name="SpotLight3D2" type="SpotLight3D" parent="." unique_id=915409260]
+transform = Transform3D(-0.24413973, -0.22982454, 0.9421128, -0.08580809, 0.9728196, 0.21507898, -0.9659362, -0.028331565, -0.2572247, 25.032742, 8.843898, -3.4184885)
+light_color = Color(0.9616882, 0.8714366, 0.6801565, 1)
+light_energy = 15.267
+light_indirect_energy = 5.877
+light_volumetric_fog_energy = 5.715
+light_size = 0.05
+light_specular = 9.447
+shadow_enabled = true
+spot_range = 57.722755
+spot_attenuation = 0.45
+spot_angle = 36.70528
+
+[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=919974323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.609638, 9.038707, -0.03963852)
+light_color = Color(0.9017033, 0.8607601, 0.76568, 1)
+light_energy = 14.25
+light_indirect_energy = 9.705
+light_volumetric_fog_energy = 1.27
+area_range = 21.673
