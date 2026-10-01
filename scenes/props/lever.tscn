@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://jbg0vy4yy0sh"]
 
-[ext_resource type="Script" uid="uid://dcgwysquqccjw" path="res://scripts/items/lever.gd" id="1_2lxta"]
-[ext_resource type="PackedScene" uid="uid://71p2y1rm3gfu" path="res://assets/level/lever.glb" id="1_kshgm"]
+[ext_resource type="Script" uid="uid://dcgwysquqccjw" path="res://scripts/props/lever.gd" id="1_p67in"]
+[ext_resource type="PackedScene" uid="uid://71p2y1rm3gfu" path="res://assets/level/lever.glb" id="2_h7qt8"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
 size = Vector3(1, 1.2, 1.5)
 
 [node name="lever" type="Node3D" unique_id=1776042485 node_paths=PackedStringArray("arm", "interaction_area")]
-script = ExtResource("1_2lxta")
+script = ExtResource("1_p67in")
 arm = NodePath("lever/lever_shaft")
 interaction_area = NodePath("Area3D")
 
@@ -17,6 +17,6 @@ interaction_area = NodePath("Area3D")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45660293, 0)
 shape = SubResource("BoxShape3D_myq3r")
 
-[node name="lever" parent="." unique_id=1813586513 instance=ExtResource("1_kshgm")]
+[node name="lever" parent="." unique_id=1813586513 instance=ExtResource("2_h7qt8")]
 
 [editable path="lever"]

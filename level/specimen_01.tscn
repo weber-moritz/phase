@@ -4,13 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://bha7mjst6201f" path="res://scenes/camera_rig.tscn" id="2_nxd04"]
 [ext_resource type="PackedScene" uid="uid://cd11exl0pra5r" path="res://scenes/ui/game-hud.tscn" id="3_5t3m3"]
 [ext_resource type="PackedScene" uid="uid://bim7k3my0c0ew" path="res://scenes/music.tscn" id="4_uf1p7"]
-[ext_resource type="PackedScene" uid="uid://c40xy8yn5gcr2" path="res://scenes/items/barrier.tscn" id="5_c8wk8"]
+[ext_resource type="PackedScene" uid="uid://c40xy8yn5gcr2" path="res://scenes/props/barrier.tscn" id="5_c8wk8"]
 [ext_resource type="PackedScene" uid="uid://ck3jrvm5cmhr4" path="res://scenes/level/start_tank.tscn" id="5_nxd04"]
-[ext_resource type="PackedScene" uid="uid://b1q2dk1otad6b" path="res://scenes/items/breakable_platform.tscn" id="6_f71vv"]
-[ext_resource type="PackedScene" uid="uid://dfivkh4u8x6og" path="res://scenes/items/temerature_changer.tscn" id="7_nxd04"]
-[ext_resource type="PackedScene" uid="uid://ch7hp51acrvs0" path="res://scenes/items/filtration-station.tscn" id="8_lfi00"]
+[ext_resource type="PackedScene" uid="uid://b1q2dk1otad6b" path="res://scenes/props/breakable_platform.tscn" id="6_f71vv"]
+[ext_resource type="PackedScene" uid="uid://dfivkh4u8x6og" path="res://scenes/props/temerature_changer.tscn" id="7_nxd04"]
+[ext_resource type="PackedScene" uid="uid://ch7hp51acrvs0" path="res://scenes/props/filtration-station.tscn" id="8_lfi00"]
 [ext_resource type="PackedScene" uid="uid://b2y732lhybdf2" path="res://scenes/level/exit.tscn" id="10_2r0el"]
-[ext_resource type="PackedScene" uid="uid://d0ta1d55hat6w" path="res://level/specimen_02.tscn" id="11_nxd04"]
+[ext_resource type="PackedScene" uid="uid://0nk53yf8q01e" path="res://level/specimen_02.tscn" id="11_nxd04"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_myq3r"]
 
@@ -75,14 +75,19 @@ use_collision = true
 size = Vector3(50, 10.199768, 1)
 
 [node name="CSGBox3D9" type="CSGBox3D" parent="world/level" unique_id=640327614]
-transform = Transform3D(0.022204699, 0, 0, 0, 13.1610365, 0, 0, 0, 1, -35.386192, 5.282077, 0)
+transform = Transform3D(0.022204699, 0, 0, 0, 13.1610365, 0, 0, 0, 1, -34.858025, 5.282077, -5.36084)
 use_collision = true
-size = Vector3(729.29834, 1.0385742, 1)
+size = Vector3(776.871, 1.0385742, 14.24707)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="world/level" unique_id=1272735526]
 transform = Transform3D(0.022204699, 0, 0, 0, 4.0782247, 0, 0, 0, 1, -3.6029644, 2.1948712, -1.6456909)
 use_collision = true
 size = Vector3(50, 0.99853516, 4.291382)
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="world/level" unique_id=111684999]
+transform = Transform3D(0.022204699, 0, 0, 0, 4.0782247, 0, 0, 0, 1, -17.522873, -1.0490415, -0.5386472)
+use_collision = true
+size = Vector3(174.61926, 0.6345215, 4.291382)
 
 [node name="CSGBox3D30" type="CSGBox3D" parent="world/level" unique_id=878772884]
 transform = Transform3D(0.022204699, 0, 0, 0, 4.0782247, 0, 0, 0, 1, 6.6166553, 10.229212, -1.6456909)

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b1q2dk1otad6b"]
 
-[ext_resource type="Script" uid="uid://dllldn41uitjv" path="res://scripts/items/breakable.gd" id="1_heruq"]
+[ext_resource type="Script" uid="uid://dllldn41uitjv" path="res://scripts/props/breakable.gd" id="1_heruq"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
 size = Vector3(1, 0.15, 1)

@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://corchxe56pvvo"]
+
+[ext_resource type="Script" uid="uid://b7pk1rm5snqsk" path="res://scripts/props/burst_pipe.gd" id="1_2nxcp"]
+[ext_resource type="PackedScene" uid="uid://dxsc5o7fa61ln" path="res://assets/level/broken_pipe.glb" id="1_au403"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_myq3r"]
+size = Vector3(0.15722656, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(0.60253906, 2.1044006, 1.6279297)
+
+[node name="BurstPipe" type="Node3D" unique_id=6732548 node_paths=PackedStringArray("collision", "spray")]
+script = ExtResource("1_2nxcp")
+collision = NodePath("blocker/CollisionShape3D")
+spray = NodePath("spray")
+
+[node name="broken_pipe2" parent="." unique_id=753010132 instance=ExtResource("1_au403")]
+
+[node name="spray" type="Node3D" parent="." unique_id=1827263017]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="spray" unique_id=655730940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7591291, 0.31130636)
+mesh = SubResource("BoxMesh_myq3r")
+
+[node name="blocker" type="StaticBody3D" parent="." unique_id=1710520215]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="blocker" unique_id=1025881964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.992204, 0)
+shape = SubResource("BoxShape3D_myq3r")

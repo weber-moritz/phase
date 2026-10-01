@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dfivkh4u8x6og"]
 
-[ext_resource type="PackedScene" uid="uid://diortdtg3f7ee" path="res://assets/level/cold-vent.glb" id="1_dqw87"]
-[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/items/temp_zone.gd" id="1_teul6"]
-[ext_resource type="PackedScene" uid="uid://8a53ugfplmn4" path="res://assets/level/heat-vent.glb" id="2_acj6q"]
+[ext_resource type="Script" uid="uid://cu1optviwyb8s" path="res://scripts/props/temp_zone.gd" id="1_4cja6"]
+[ext_resource type="PackedScene" uid="uid://diortdtg3f7ee" path="res://assets/level/cold-vent.glb" id="2_im23p"]
+[ext_resource type="PackedScene" uid="uid://8a53ugfplmn4" path="res://assets/level/heat-vent.glb" id="3_8rq7p"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ncc4s"]
 size = Vector3(1.8000001, 3.5, 1)
@@ -14,12 +14,12 @@ size = Vector3(2, 0.3, 1)
 size = Vector3(0.4, 0.1, 1)
 
 [node name="temperature_changer" type="Area3D" unique_id=877671057]
-script = ExtResource("1_teul6")
+script = ExtResource("1_4cja6")
 
-[node name="cold-vent" parent="." unique_id=845603758 instance=ExtResource("1_dqw87")]
+[node name="cold-vent" parent="." unique_id=845603758 instance=ExtResource("2_im23p")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4894266, 0)
 
-[node name="heat-vent" parent="." unique_id=549614169 instance=ExtResource("2_acj6q")]
+[node name="heat-vent" parent="." unique_id=549614169 instance=ExtResource("3_8rq7p")]
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1779629472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.940697e-08, 1.8174729, 0)
