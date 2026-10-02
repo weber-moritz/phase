@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cd11exl0pra5r" path="res://scenes/ui/game-hud.tscn" id="3_gjwg2"]
 [ext_resource type="PackedScene" uid="uid://cxjvj5oidexi7" path="res://scenes/level/level_intro.tscn" id="4_0p60i"]
 [ext_resource type="PackedScene" uid="uid://bim7k3my0c0ew" path="res://scenes/music.tscn" id="5_dkqst"]
+[ext_resource type="PackedScene" uid="uid://c7myh8mdooajv" path="res://scenes/level/environment.tscn" id="6_0p60i"]
 [ext_resource type="PackedScene" uid="uid://ck3jrvm5cmhr4" path="res://scenes/level/start_tank.tscn" id="6_bbsv6"]
 [ext_resource type="PackedScene" uid="uid://corchxe56pvvo" path="res://scenes/props/burst_pipe.tscn" id="7_5b83u"]
 [ext_resource type="PackedScene" uid="uid://cpox3kobc3oy3" path="res://scenes/props/valve.tscn" id="8_2k5h8"]
@@ -39,6 +40,8 @@ shadow_blur = 4.139
 [node name="level_intro" parent="." unique_id=1275866426 instance=ExtResource("4_0p60i")]
 
 [node name="Music" parent="." unique_id=1311520181 instance=ExtResource("5_dkqst")]
+
+[node name="WorldEnvironment" parent="." unique_id=1193673057 instance=ExtResource("6_0p60i")]
 
 [node name="world" type="Node3D" parent="." unique_id=313621863]
 

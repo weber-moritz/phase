@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c7myh8mdooajv"]
+
+[sub_resource type="Environment" id="Environment_r8mxw"]
+ambient_light_energy = 1.33
+glow_enabled = true
+glow_intensity = 0.22
+glow_bloom = 0.01
+fog_enabled = true
+fog_light_color = Color(0.25698686, 0.27931115, 0.31560296, 1)
+fog_light_energy = 0.35
+fog_sky_affect = 0.739
+adjustment_enabled = true
+adjustment_brightness = 0.9
+adjustment_contrast = 1.215
+adjustment_saturation = 1.74
+
+[node name="WorldEnvironment" type="WorldEnvironment" unique_id=1193673057]
+environment = SubResource("Environment_r8mxw")

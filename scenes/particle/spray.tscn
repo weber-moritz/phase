@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cautut1m65epl"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcqt2"]
+
+[node name="CPUParticles3D" type="CPUParticles3D" unique_id=2101146040]
+transform = Transform3D(-0.030174725, -0.9995446, 0, 0.9995446, -0.030174725, 0, 0, 0, 1, 0, 0, 0.44793266)
+amount = 100
+lifetime = 0.85
+speed_scale = 1.17
+explosiveness = 0.2
+randomness = 0.82
+lifetime_randomness = 0.5
+mesh = SubResource("BoxMesh_dcqt2")
+spread = 19.49
+flatness = 0.04
+gravity = Vector3(0, -10, 0)
+initial_velocity_max = 4.0
+scale_amount_min = 0.1
+scale_amount_max = 0.2

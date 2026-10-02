@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b7pk1rm5snqsk" path="res://scripts/props/burst_pipe.gd" id="1_2nxcp"]
 [ext_resource type="PackedScene" uid="uid://dxsc5o7fa61ln" path="res://assets/level/broken_pipe.glb" id="1_au403"]
+[ext_resource type="PackedScene" uid="uid://cautut1m65epl" path="res://scenes/particle/spray.tscn" id="3_dcqt2"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_myq3r"]
 size = Vector3(0.15722656, 1, 1)
@@ -17,6 +18,9 @@ spray = NodePath("spray")
 [node name="broken_pipe2" parent="." unique_id=753010132 instance=ExtResource("1_au403")]
 
 [node name="spray" type="Node3D" parent="." unique_id=1827263017]
+
+[node name="CPUParticles3D" parent="spray" unique_id=2101146040 instance=ExtResource("3_dcqt2")]
+transform = Transform3D(-0.030174725, -0.9995446, 0, 0.9995446, -0.030174725, 0, 0, 0, 1, 0, 0.82827014, 0.5017967)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="spray" unique_id=655730940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7591291, 0.31130636)

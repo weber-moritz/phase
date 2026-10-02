@@ -2,10 +2,17 @@
 
 [ext_resource type="Script" uid="uid://t26edbvpuua4" path="res://scripts/player/camera_rig.gd" id="1_txy7i"]
 
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_r8mxw"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 8.68
+dof_blur_far_transition = 10.0
+dof_blur_amount = 0.71
+
 [node name="CameraRig" type="Node3D" unique_id=1786413537]
 script = ExtResource("1_txy7i")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=427012263]
+attributes = SubResource("CameraAttributesPractical_r8mxw")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1333078401]
 transform = Transform3D(1, 0, 0, 0, 0.94857323, 0.31655794, 0, -0.31655794, 0.94857323, 0, 3.5444927, 0)

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cxjvj5oidexi7" path="res://scenes/level/level_intro.tscn" id="4_wbhjd"]
 [ext_resource type="PackedScene" uid="uid://bim7k3my0c0ew" path="res://scenes/music.tscn" id="5_csj4h"]
 [ext_resource type="PackedScene" uid="uid://ck3jrvm5cmhr4" path="res://scenes/level/start_tank.tscn" id="6_tx31i"]
+[ext_resource type="PackedScene" uid="uid://c7myh8mdooajv" path="res://scenes/level/environment.tscn" id="6_wbhjd"]
 [ext_resource type="PackedScene" uid="uid://qrqwogywlt35" path="res://assets/level/bg_tank_big.glb" id="8_5gf2s"]
 [ext_resource type="PackedScene" uid="uid://kw3ckr2fveqh" path="res://assets/level/bg_tank_small.glb" id="8_lmqbq"]
 [ext_resource type="PackedScene" uid="uid://b2y732lhybdf2" path="res://scenes/level/exit.tscn" id="8_yqqbi"]
@@ -41,6 +42,8 @@ shadow_blur = 4.139
 [node name="CanvasLayer2" parent="." unique_id=1275866426 instance=ExtResource("4_wbhjd")]
 
 [node name="Music" parent="." unique_id=1311520181 instance=ExtResource("5_csj4h")]
+
+[node name="WorldEnvironment" parent="." unique_id=1193673057 instance=ExtResource("6_wbhjd")]
 
 [node name="world" type="Node3D" parent="." unique_id=313621863]
 
