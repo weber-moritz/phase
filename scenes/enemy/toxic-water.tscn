@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://s7wdiuopa2ho"]
+
+[ext_resource type="Shader" uid="uid://ctnh4ce4l4wd8" path="res://shaders/enemy/toxic-water.gdshader" id="1_iefan"]
+[ext_resource type="Script" uid="uid://b6soaucyjupio" path="res://scripts/enemy/toxic_water.gd" id="1_ilf70"]
+[ext_resource type="Script" uid="uid://daupj3kvuo6kw" path="res://scripts/enemy/subdiv_cube.gd" id="1_xj3aj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xj3aj"]
+render_priority = 0
+shader = ExtResource("1_iefan")
+shader_parameter/color_deep = Color(0.8, 0.9, 0.85, 1)
+shader_parameter/color_glow = Color(0.7, 0.9, 0.8, 1)
+shader_parameter/wave_strength = 0.02
+shader_parameter/wave_speed = 1.5
+shader_parameter/wave_scale = 8.0
+shader_parameter/glow_strength = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myq3r"]
+size = Vector3(2, 2, 1)
+
+[node name="ToxicWater" type="Node3D" unique_id=653119483 node_paths=PackedStringArray("area")]
+script = ExtResource("1_ilf70")
+area = NodePath("Area3D")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=316890492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+material_override = SubResource("ShaderMaterial_xj3aj")
+script = ExtResource("1_xj3aj")
+size = Vector3(2, 2, 0.8)
+
+[node name="Area3D" type="Area3D" parent="." unique_id=636969963]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1445420360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("BoxShape3D_myq3r")
+
+[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=2103304717]
+transform = Transform3D(1, 0, 0, 0, 0.0015421662, -0.9999988, 0, 0.9999988, 0.0015421662, 0, -0.1127224, 0)
+light_color = Color(0.8437052, 1, 0.9218477, 1)
+light_energy = 4.023
+light_size = 0.309

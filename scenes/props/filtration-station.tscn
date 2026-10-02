@@ -57,3 +57,15 @@ shape = SubResource("BoxShape3D_uxpsn")
 
 [node name="Respawn" type="Marker3D" parent="." unique_id=253095328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1076583, 0)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1457996003]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.4949713, 0)
+light_color = Color(0.39247963, 0.46222413, 0.92772365, 1)
+
+[node name="SpotLight3D2" type="SpotLight3D" parent="." unique_id=536006347]
+transform = Transform3D(0.8660254, -2.1855694e-08, 0.5, -0.5, -3.7855173e-08, 0.8660254, 0, -1, -4.371139e-08, -1.8374922, 2.891726, 0)
+light_color = Color(0.7630288, 0.67930055, 0.62169373, 1)
+
+[node name="SpotLight3D3" type="SpotLight3D" parent="." unique_id=1859296122]
+transform = Transform3D(0.8660254, 1.599948e-08, -0.5000001, 0.5000001, -1.5999474e-08, 0.8660254, 5.856214e-09, -1, -2.1855692e-08, 1.837, 2.892, 0)
+light_color = Color(0.7630288, 0.67930055, 0.62169373, 1)

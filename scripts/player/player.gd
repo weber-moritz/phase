@@ -29,8 +29,13 @@ var pollution := 0.0
 const POLLUTION_MAX := 100.0
 
 # ── CHECKPOINT ──────────────────────────────────────────────
-# Letzte berührte Filtration-Station; Startwert = Spawn-Punkt.
 var checkpoint: Vector3
+
+# static = gehört zur KLASSE, nicht zur Instanz → überlebt Szenen-Reloads.
+# saved_level scoping: Checkpoint gilt nur für das Level, in dem er
+# gesetzt wurde. Anderes Level → Reset auf Start-Spawn.
+static var saved_checkpoint: Vector3
+static var saved_level := ""
 
 var coyote_timer := 0.0
 var jump_buffer := 0.0
@@ -38,21 +43,37 @@ var launch_velocity := 0.0
 
 const LIQUID_PARAMS := {"speed": 6.0, "accel": 40.0, "decel": 10.0, "air_decel": 5.0, "gravity": 15.0, "fall_mult": 1.8, "apex_mult": 0.8, "jump_velocity": 12.0}
 const GAS_PARAMS := {"speed": 5.0, "accel": 25.0, "decel": 10.0, "air_decel": 10.0, "gravity": 0.0}
-const SOLID_PARAMS := {"speed": 5.0, "accel": 40.0, "decel": 3.0, "air_decel": 2.0, "gravity": 18.0, "fall_mult": 1.6, "jump_velocity": 8.5}
+const SOLID_PARAMS := {"speed": 5.0, "accel": 40.0, "decel": 3.0, "air_decel": 2.0, "gravity": 18.0, "fall_mult": 1.6, "jump_velocity": 9}
 
 const JUMP_CUT := 0.5
 const COYOTE_TIME := 0.1
 const JUMP_BUFFER := 0.12
 const APEX_RATIO := 0.1
 
+# ── TOD & RESPAWN ──────────────────────────────────────────────
+# Sterben = Freeze, dann kompletter Level-Restart (Reload).
+# Der Checkpoint überlebt im Statischen → Start am letzten Spawn.
+const RESPAWN_DELAY := 0.5   # Freeze-Sekunden vor dem Restart
+var _dying := false
+
 const DEBUG_CHANGE_PHASE := false
 const DEBUG_DIE := true
 const DEBUG_POLLUTION := false  # Test-Dreck: Blob crept nach 50s garantiert
 
 func _ready() -> void:
-	checkpoint = global_position
+	var level_path := get_tree().current_scene.scene_file_path
+	if saved_level != level_path:
+		# Erstes Betreten dieses Levels (oder neues Level):
+		# Checkpoint zurücksetzen, Start-Spawn = platzierte Position.
+		saved_level = level_path
+		checkpoint = global_position
+		saved_checkpoint = checkpoint
+	else:
+		# Restart desselben Levels (nach Tod / debug_2):
+		# Start am letzten Checkpoint.
+		checkpoint = saved_checkpoint
+		global_position = checkpoint
 	_set_state(State.LIQUID)
-
 
 func _physics_process(delta: float) -> void:
 	if DEBUG_POLLUTION:
@@ -61,6 +82,8 @@ func _physics_process(delta: float) -> void:
 	if DEBUG_DIE:
 		if Input.is_action_just_pressed("debug_1"):
 			die()
+		if Input.is_action_just_pressed("debug_2"):
+			get_tree().reload_current_scene()
 
 	# ── State-Wechsel (Debug: 1/2/3 setzen die Temperatur passend) ──
 	if DEBUG_CHANGE_PHASE:
@@ -70,6 +93,10 @@ func _physics_process(delta: float) -> void:
 			temperature = 100.0
 		if Input.is_action_just_pressed("debug_3"):
 			temperature = 0.0
+
+	# Checkpoint durchreichen: Stationen schreiben player.checkpoint,
+	# hier wird er ins Statische gespiegelt → überlebt den Reload.
+	saved_checkpoint = checkpoint
 
 	_apply_temperature(delta)
 
@@ -158,11 +185,22 @@ func clean(amount: float) -> void:
 
 
 func die() -> void:
-	# Respawn am Checkpoint, Wasser klar, Bewegung stoppen.
-	# Temperatur bleibt bewusst – der Drift zieht sie eh Richtung Neutral.
-	global_position = checkpoint
-	velocity = Vector3.ZERO
-	pollution = 0.0
+	# Guard: Todes-Quellen (Wasser, Pollution, später mehr) rufen das
+	# theoretisch jeden Frame – einmal sterben reicht.
+	if _dying:
+		return
+	_dying = true
+	# 💀 Juice-Hook: Todes-Sound / Screen-Tint / Fizz
+	# (Audio-Player braucht später Process Mode "Always", sonst friert er mit ein)
+	get_tree().paused = true
+	get_tree().create_timer(RESPAWN_DELAY, true).timeout.connect(_respawn)
+
+
+func _respawn() -> void:
+	# Restart: alles frisch (Pollution, Temperatur, Velocity, Puzzle).
+	# _ready() setzt uns danach an den letzten Checkpoint.
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _apply_temperature(delta: float) -> void:

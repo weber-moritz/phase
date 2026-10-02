@@ -19,4 +19,8 @@ interaction_area = NodePath("Area3D")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.013053536, 0.39958072, 0)
 shape = SubResource("CylinderShape3D_myq3r")
 
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=957737533]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 1.8640344, 0)
+light_color = Color(0.89451057, 0.7165061, 0.40836582, 1)
+
 [editable path="valve"]

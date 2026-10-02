@@ -36,4 +36,13 @@ shape = SubResource("BoxShape3D_uxpsn")
 
 [node name="spawn" type="Marker3D" parent="." unique_id=35483633]
 
+[node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=758631161]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2.5152116, 0)
+light_color = Color(0.532823, 0.7598924, 0.9734983, 1)
+
+[node name="SpotLight3D2" type="SpotLight3D" parent="." unique_id=1110025452]
+transform = Transform3D(0.9030168, -1.8778643e-08, 0.42960533, -0.42960533, -3.9472116e-08, 0.9030168, 1.8182363e-15, -1, -4.3711392e-08, 2.9962456, 5.016255, 0)
+light_color = Color(0.8754876, 0.6981156, 0.53664297, 1)
+spot_range = 8.482794
+
 [editable path="tank"]

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="phase"
-run/main_scene="uid://53arq2ndwdtj"
+run/main_scene="uid://sbsw338qu3kh"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
