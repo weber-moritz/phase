@@ -6,6 +6,9 @@
 /builds/
 export_credentials.cfg
 
+# Blender-Autosaves
+*.blend1
+
 # OS-Müll
 .DS_Store
 Thumbs.db

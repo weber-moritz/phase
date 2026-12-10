@@ -107,6 +107,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122.233406, -1.8462648, -3.86
 use_collision = true
 size = Vector3(32.45273, 5.4761353, 12.69751)
 
+[node name="CSGBox3D21" type="CSGBox3D" parent="world/level" unique_id=1349879647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122.233406, -1.8229606, -3.866579)
+use_collision = true
+size = Vector3(32.45273, 5.4761353, 12.69751)
+
 [node name="CSGBox3D19" type="CSGBox3D" parent="world/level" unique_id=609239976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.4924, -1.8462648, -3.866579)
 use_collision = true
